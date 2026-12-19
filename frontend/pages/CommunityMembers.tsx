@@ -27,10 +27,12 @@ const CommunityMembers: React.FC = () => {
 		);
 	}
 
+	const roleRank = (user: UserType) =>
+		user.id === community.creatorId ? 0 : community.adminIds.includes(user.id) ? 1 : 2;
 	const members = community.memberIds
 		.map((uid) => users.find((u) => u.id === uid))
 		.filter((u): u is UserType => !!u)
-		.sort((a, b) => a.fullName.localeCompare(b.fullName, "ru"));
+		.sort((a, b) => roleRank(a) - roleRank(b) || a.fullName.localeCompare(b.fullName, "ru"));
 
 	return (
 		<div className="max-w-3xl mx-auto px-4 py-8">

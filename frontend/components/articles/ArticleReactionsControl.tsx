@@ -5,6 +5,7 @@ import { api } from "../../services/api";
 import type { Article, User } from "../../types";
 import { groupReactionsByEmoji, userHasReaction } from "../../utils/reactions";
 import { useToast } from "../ui/ToastProvider";
+import "./ArticleReactionsControl.css";
 
 export const QUICK_EMOJIS = ["❤️", "👍", "😂", "😮", "😢", "🔥", "👏", "🙏"];
 export const MORE_EMOJIS = [
@@ -114,11 +115,11 @@ export default function ArticleReactionsControl({
 							aria-pressed={selected}
 							aria-label={`${selected ? "Убрать" : "Добавить"} реакцию ${emoji}, ${userIds.length}`}
 							title={`${emoji}: ${names}`}
-							className={`${isFeedCard ? "feed-post__reaction" : `inline-flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm tabular-nums transition-colors ${selected ? "border-sky-300 bg-sky-50 text-sky-800" : "border-north-200 bg-white text-north-600 enabled:hover:border-north-400 enabled:hover:bg-north-50"}`} disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2`}
+							className={isFeedCard ? "feed-post__reaction" : "reaction-chip"}
 						>
 							<span className={isFeedCard ? "feed-post__reaction-pill" : "contents"}>
 								<span
-									className={isFeedCard ? "feed-post__emoji" : "text-sm leading-none"}
+									className={isFeedCard ? "feed-post__emoji" : "reaction-chip__emoji"}
 									aria-hidden="true"
 								>
 									{emoji}
@@ -142,11 +143,11 @@ export default function ArticleReactionsControl({
 							if (!rect) return;
 							setPosition({
 								left: Math.max(8, Math.min(rect.left, window.innerWidth - 272)),
-								top: Math.max(8, Math.min(rect.bottom + 8, window.innerHeight - 290)),
+								top: Math.max(8, Math.min(rect.bottom + 8, window.innerHeight - 330)),
 							});
 							setOpen(!open);
 						}}
-						className={`${isFeedCard ? "feed-post__reaction" : "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-north-200 text-north-500 transition-colors hover:border-north-400 hover:bg-north-50"} disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2`}
+						className={isFeedCard ? "feed-post__reaction" : "reaction-chip reaction-chip--add"}
 					>
 						<span
 							className={
@@ -173,7 +174,7 @@ export default function ArticleReactionsControl({
 						<button
 							type="button"
 							tabIndex={-1}
-							className="fixed inset-0 z-[60] cursor-default"
+							className="reaction-backdrop"
 							aria-label="Закрыть выбор реакции"
 							onClick={() => {
 								setOpen(false);
@@ -186,13 +187,13 @@ export default function ArticleReactionsControl({
 							role="dialog"
 							aria-label="Выбрать реакцию"
 							style={position}
-							className="fixed z-[70] w-[264px] max-w-[calc(100vw-16px)] rounded-2xl border border-north-200 bg-white p-3 shadow-xl"
+							className="reaction-picker"
 							onBlur={(event) => {
 								if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
 							}}
 						>
-							<p className="mb-2 text-sm font-medium text-north-700">Ваша реакция</p>
-							<div className="grid grid-cols-5 gap-1">
+							<p className="reaction-picker__title">Ваша реакция</p>
+							<div className="reaction-picker__grid">
 								{[...QUICK_EMOJIS, ...MORE_EMOJIS].map((emoji) => (
 									<button
 										key={emoji}
@@ -202,9 +203,9 @@ export default function ArticleReactionsControl({
 											!!currentUser && userHasReaction(article.reactions, currentUser.id, emoji)
 										}
 										onClick={() => void react(emoji)}
-										className="flex h-11 w-11 items-center justify-center rounded-lg text-xl hover:bg-north-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
+										className="reaction-emoji-chip"
 									>
-										{emoji}
+										<span aria-hidden="true">{emoji}</span>
 									</button>
 								))}
 							</div>

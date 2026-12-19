@@ -1,11 +1,6 @@
 import { Link } from "react-router-dom";
 import type { Community, User } from "../../types";
-
-const COMMUNITY_ICONS: Record<string, string> = {
-	"/mocks/community-new-north.jpg": "/home/community-new-north.svg",
-	"/mocks/community-dev.jpg": "/home/community-dev.svg",
-	"/mocks/community-stories.jpg": "/home/community-stories.svg",
-};
+import { getCommunityIcon } from "../../utils/community";
 
 export default function CommunityCard({
 	community,
@@ -34,17 +29,7 @@ export default function CommunityCard({
 	return (
 		<div className="nn-sidebar-community">
 			<Link className="nn-sidebar-community-icon" to={communityUrl} aria-label={community.name}>
-				<img
-					src={
-						COMMUNITY_ICONS[community.coverUrl] ||
-						community.coverUrl ||
-						"/home/community-new-north.svg"
-					}
-					alt=""
-					width={48}
-					height={48}
-					loading="lazy"
-				/>
+				<img src={getCommunityIcon(community)} alt="" width={48} height={48} loading="lazy" />
 			</Link>
 			<Link className="nn-sidebar-name" to={communityUrl} title={community.name}>
 				{community.name}

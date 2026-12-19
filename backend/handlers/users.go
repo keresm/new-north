@@ -180,3 +180,12 @@ func (h *UserHandler) GetFollowing(w http.ResponseWriter, r *http.Request) {
 	following := h.Store.GetFollowing(userID)
 	writeJSON(w, http.StatusOK, following)
 }
+
+func (h *UserHandler) GetFollowers(w http.ResponseWriter, r *http.Request) {
+	userID := r.PathValue("id")
+	followers := h.Store.GetFollowers(userID)
+	if followers == nil {
+		followers = []string{}
+	}
+	writeJSON(w, http.StatusOK, followers)
+}

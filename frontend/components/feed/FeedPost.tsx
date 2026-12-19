@@ -1,9 +1,10 @@
 import { ArrowRight, Eye, MessageSquare } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Article, Community, User } from "../../types";
+import { getCommunityIcon } from "../../utils/community";
 import { getFeedContent } from "../../utils/feedContent";
-import { getUserHandle } from "../../utils/profile";
+import { getPostFormat, isLongPostText } from "../../utils/postFormat";
 import ArticleBookmarkControl from "../articles/ArticleBookmarkControl";
 import ArticleReactionsControl from "../articles/ArticleReactionsControl";
 import PublicationTime from "../articles/PublicationTime";
@@ -25,41 +26,22 @@ export default function FeedPost({
 	onUpdated: (patch: Partial<Article>) => void;
 }) {
 	const [error, setError] = useState("");
-	const [textClipped, setTextClipped] = useState(false);
-	const textRef = useRef<HTMLDivElement>(null);
 	const content = getFeedContent(article);
-	const textBlocks = content.blocks.filter((block) => block.type !== "image");
+	// Cards show a single title plus body text and images; subheadings live on the article page.
+	const textBlocks = content.blocks.filter((block) => block.type === "paragraph");
 	const images = content.blocks.filter((block) => block.type === "image");
 	const previewText = textBlocks.map((block) => block.content).join("\n");
-	const showTitle = !!article.title.trim() && article.title.trim() !== previewText.trim();
-	useEffect(() => {
-		const element = textRef.current;
-		if (!element || !previewText) {
-			setTextClipped(false);
-			return;
-		}
-		let cancelled = false;
-		const measure = () => {
-			if (!cancelled) setTextClipped(element.scrollHeight > element.clientHeight + 1);
-		};
-		measure();
-		const observer = new ResizeObserver(measure);
-		observer.observe(element);
-		void document.fonts.ready.then(measure);
-		return () => {
-			cancelled = true;
-			observer.disconnect();
-		};
-	}, [previewText]);
+	const format = getPostFormat(article);
+	const showTitle =
+		format === "long" && !!article.title.trim() && article.title.trim() !== previewText.trim();
 	const articlePath = `/article/${article.id}`;
-	const handle = author ? getUserHandle(author) : "";
-	const hasMore = content.truncated || textClipped || images.length > 1;
+	const hasMore = isLongPostText(article);
 
 	return (
 		<article
 			data-article-id={article.id}
 			aria-labelledby={`post-${article.id}`}
-			className={`feed-post${showTitle ? "" : " feed-post--brief"}`}
+			className="feed-post"
 		>
 			{author ? (
 				<Link
@@ -87,18 +69,22 @@ export default function FeedPost({
 					) : (
 						<span className="feed-post__metadata">Участник</span>
 					)}
-					{author && handle && (
-						<Link to={`/profile/${author.id}`} className="feed-post__metadata">
-							@{handle}
-						</Link>
-					)}
 					<span className="feed-post__metadata feed-post__time">
 						<span aria-hidden="true">·</span>
 						<PublicationTime value={article.createdAt} />
 					</span>
+					{format === "long" && <span className="feed-post__format">Пост</span>}
 					{community && (
 						<Link to={`/community/${community.id}`} className="feed-post__club">
-							{community.name}
+							<img
+								className="feed-post__club-logo"
+								src={getCommunityIcon(community)}
+								alt=""
+								width={22}
+								height={22}
+								loading="lazy"
+							/>
+							<span>{community.name}</span>
 						</Link>
 					)}
 				</header>
@@ -108,22 +94,15 @@ export default function FeedPost({
 					</Link>
 				</h2>
 				{textBlocks.length > 0 && (
-					<div
-						ref={textRef}
-						className={`feed-post__text${!showTitle && previewText.length < 80 ? " feed-post__text--large" : ""}`}
-					>
-						{textBlocks.map((block) =>
-							block.type === "h1" || block.type === "h2" ? (
-								<h3 key={block.id} className="whitespace-pre-wrap font-semibold">
-									{block.content}
-								</h3>
-							) : (
+					<Link to={articlePath} className="feed-post__text-link">
+						<div className="feed-post__text">
+							{textBlocks.map((block) => (
 								<p key={block.id} className="whitespace-pre-wrap">
 									{block.content}
 								</p>
-							),
-						)}
-					</div>
+							))}
+						</div>
+					</Link>
 				)}
 				{images[0] && (
 					<Link
@@ -140,9 +119,9 @@ export default function FeedPost({
 						/>
 					</Link>
 				)}
-				{(showTitle || hasMore) && (
+				{hasMore && (
 					<Link to={articlePath} className="feed-post__read-more">
-						Читать дальше <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" />
+						Читать дальше <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
 					</Link>
 				)}
 				<footer className="feed-post__footer">

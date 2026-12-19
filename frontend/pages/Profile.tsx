@@ -1,18 +1,19 @@
-import { Loader2, Save, Upload, UserMinus, UserPlus, X } from "lucide-react";
+import { ArrowUpRight, Loader2, MapPin, Save, Send, Upload, X } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import FeedPost from "../components/feed/FeedPost";
 import MemberDetails from "../components/profile/MemberDetails";
 import ProfileEditor, { PROFILE_FORM_ID } from "../components/profile/ProfileEditor";
-import { ProfileStats } from "../components/profile/ProfileSummary";
 import Button from "../components/ui/Button";
+import FollowButton from "../components/ui/FollowButton";
 import InfiniteScrollSentinel from "../components/ui/InfiniteScrollSentinel";
 import { useToast } from "../components/ui/ToastProvider";
 import { useInfiniteArticles } from "../hooks/useInfiniteArticles";
 import { api } from "../services/api";
 import type { Community, RegisterInput, User as UserType } from "../types";
-import { getUserHandle } from "../utils/profile";
+import { getUserHandle, ruCount } from "../utils/profile";
+import "./Profile.css";
 
 type Props = {
 	currentUser: UserType | null;
@@ -34,10 +35,10 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 	const processingImages = pendingImageReads > 0;
 	const [isDragOver, setIsDragOver] = useState(false);
 	const [isDragOverAvatar, setIsDragOverAvatar] = useState(false);
-	const [userCommunities, setUserCommunities] = useState<Community[]>([]);
+	const [communities, setCommunities] = useState<Community[]>([]);
 	const [isFollowing, setIsFollowing] = useState(false);
 	const [allUsers, setAllUsers] = useState<UserType[]>([]);
-	const [connectionCount, setConnectionCount] = useState(0);
+	const [followerIds, setFollowerIds] = useState<string[]>([]);
 	const [profileError, setProfileError] = useState("");
 	const [followPending, setFollowPending] = useState(false);
 	const [followError, setFollowError] = useState("");
@@ -74,18 +75,18 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 		setSaved(false);
 		(async () => {
 			try {
-				const [u, communities, allU, connections, following] = await Promise.all([
+				const [u, allCommunities, allU, followers, following] = await Promise.all([
 					api.getUserById(id),
 					api.getCommunities(),
 					api.getUsers(),
-					api.getFollowing(id),
+					api.getFollowers(id),
 					viewerId && viewerId !== id ? api.isFollowingUser(viewerId, id) : Promise.resolve(false),
 				]);
 				if (cancelled) return;
 				setUser(u);
-				setUserCommunities(communities.filter((community) => community.memberIds.includes(u.id)));
+				setCommunities(allCommunities);
 				setAllUsers(allU);
-				setConnectionCount(connections.length);
+				setFollowerIds(followers);
 				setIsFollowing(following);
 				setEditedBanner(u.bannerUrl);
 				setEditedAvatar(u.avatarUrl);
@@ -201,9 +202,11 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 		try {
 			if (isFollowing) {
 				await api.unfollowUser(currentUser.id, user.id);
+				setFollowerIds((ids) => ids.filter((item) => item !== currentUser.id));
 				toast.success("Вы отписались от участника");
 			} else {
 				await api.followUser(currentUser.id, user.id);
+				setFollowerIds((ids) => (ids.includes(currentUser.id) ? ids : [...ids, currentUser.id]));
 				toast.success("Вы подписались на участника");
 			}
 			setIsFollowing(!isFollowing);
@@ -218,78 +221,88 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 
 	if (profileError) {
 		return (
-			<div className="mx-auto max-w-lg px-4 py-20 text-center">
-				<p role="alert" className="mb-4 text-north-700">
-					{profileError}
-				</p>
-				<Button onClick={() => window.location.reload()} className="mx-auto min-h-11">
-					Попробовать снова
-				</Button>
+			<div className="nn-profile">
+				<div className="mx-auto max-w-lg px-4 py-20 text-center">
+					<p role="alert" className="mb-4">
+						{profileError}
+					</p>
+					<Button onClick={() => window.location.reload()} className="mx-auto min-h-11">
+						Попробовать снова
+					</Button>
+				</div>
 			</div>
 		);
 	}
 
 	if (!user)
 		return (
-			<div role="status" className="flex justify-center gap-3 p-20">
-				<span className="sr-only">Загружаем профиль участника</span>
-				<Loader2 className="animate-spin text-north-400" />
+			<div className="nn-profile">
+				<div role="status" className="profile-status">
+					<span className="sr-only">Загружаем профиль участника</span>
+					<Loader2 className="animate-spin text-north-400" />
+				</div>
 			</div>
 		);
 
 	const isOwnProfile = currentUser?.id === user.id;
+	const handle = getUserHandle(user);
+	const role = [user.occupation?.trim(), user.company?.trim()].filter(Boolean).join(" at ");
+	const location = [user.city?.trim(), user.country?.trim()].filter(Boolean).join(", ");
+	const telegram = user.telegramHandle.replace(/^@/, "");
+	const directory =
+		currentUser && !allUsers.some((item) => item.id === currentUser.id)
+			? [...allUsers, currentUser]
+			: allUsers;
+	const readers = followerIds
+		.map((followerId) => directory.find((item) => item.id === followerId))
+		.filter((item): item is UserType => Boolean(item));
+	const shownReaders = readers.slice(0, 3);
+	const hiddenReaders = readers.length - shownReaders.length;
+	const readerLabel =
+		hiddenReaders > 0
+			? `и ещё ${ruCount(hiddenReaders, ["читатель", "читателя", "читателей"])}`
+			: ruCount(readers.length, ["читатель", "читателя", "читателей"]);
+	const memberships = communities.filter((community) => community.memberIds.includes(user.id));
 
 	return (
-		<div className="mx-auto max-w-4xl px-4 pb-20 pt-6 sm:pt-8">
-			<section
-				aria-label="Профиль участника"
-				className="mb-5 overflow-hidden rounded-2xl border border-north-200 bg-white"
-			>
-				<div className="h-36 sm:h-52 w-full bg-north-200 relative overflow-hidden group">
-					<img
-						src={isEditing ? editedBanner : user.bannerUrl}
-						alt="Обложка профиля"
-						className="w-full h-full object-cover"
-					/>
-					{isEditing && !isSaving && (
-						<button
-							type="button"
-							className={`absolute inset-0 border-2 border-dashed transition-colors ${
-								isDragOver ? "border-north-800 bg-north-50/50" : "border-north-300"
-							} flex items-center justify-center cursor-pointer`}
-							onDragOver={(e) => {
-								e.preventDefault();
-								setIsDragOver(true);
-							}}
-							onDragLeave={() => setIsDragOver(false)}
-							onDrop={handleDrop}
-							onClick={() => document.getElementById("banner-upload")?.click()}
-						>
-							<div className="bg-black/50 px-4 py-2 rounded-lg flex items-center gap-2 text-white">
-								<Upload size={20} />
-								<span>Нажмите или перетащите фото</span>
-							</div>
-						</button>
-					)}
-					<input
-						type="file"
-						id="banner-upload"
-						hidden
-						accept="image/*"
-						onChange={handleBannerFileSelect}
-						disabled={isSaving}
-					/>
-				</div>
-
-				<div className="px-5 pb-6 sm:px-8 sm:pb-8">
-					<div className="relative -mt-12 sm:-mt-16 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-4">
+		<div className="nn-profile">
+			<div className="profile-column">
+				<section className="profile-card" aria-label="Профиль участника">
+					<div className="profile-cover">
+						<img src={isEditing ? editedBanner : user.bannerUrl} alt="Обложка профиля" />
+						{isEditing && !isSaving && (
+							<button
+								type="button"
+								className={`profile-cover__edit${isDragOver ? " profile-cover__edit--active" : ""}`}
+								onDragOver={(e) => {
+									e.preventDefault();
+									setIsDragOver(true);
+								}}
+								onDragLeave={() => setIsDragOver(false)}
+								onDrop={handleDrop}
+								onClick={() => document.getElementById("banner-upload")?.click()}
+							>
+								<span>
+									<Upload size={18} aria-hidden="true" />
+									Нажмите или перетащите фото
+								</span>
+							</button>
+						)}
+						<input
+							type="file"
+							id="banner-upload"
+							hidden
+							accept="image/*"
+							onChange={handleBannerFileSelect}
+							disabled={isSaving}
+						/>
+					</div>
+					<div className="profile-card__body">
 						{/* biome-ignore lint/a11y/noStaticElementInteractions: interactive only when editing */}
 						<div
 							role={isEditing && !isSaving ? "button" : undefined}
 							tabIndex={isEditing && !isSaving ? 0 : undefined}
-							className={`relative w-20 h-20 min-[375px]:w-24 min-[375px]:h-24 sm:w-32 sm:h-32 shrink-0 rounded-full border-4 border-white shadow-sm overflow-hidden bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 ${
-								isEditing ? "cursor-pointer group" : ""
-							}`}
+							className={`profile-avatar${isEditing ? " profile-avatar--editable" : ""}${isDragOverAvatar ? " profile-avatar--drop" : ""}`}
 							onDragOver={
 								isEditing
 									? (e) => {
@@ -319,14 +332,11 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 							<img
 								src={isEditing ? editedAvatar : user.avatarUrl}
 								alt={isEditing ? "Изменить фото профиля" : user.fullName}
-								className="w-full h-full object-cover"
 							/>
 							{isEditing && (
 								<>
-									<div
-										className={`absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity ${isDragOverAvatar ? "opacity-100 bg-black/50" : ""}`}
-									>
-										<Upload className="text-white" size={24} />
+									<div className="profile-avatar__hint">
+										<Upload size={22} aria-hidden="true" />
 									</div>
 									<input
 										type="file"
@@ -339,53 +349,33 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 								</>
 							)}
 						</div>
-						<div className="col-span-2 min-w-0">
-							<h1
-								ref={headingRef}
-								tabIndex={-1}
-								className="scroll-mt-24 break-words text-3xl sm:text-4xl font-bold leading-tight tracking-tight text-north-900"
-							>
-								{isEditing ? "Редактирование профиля" : user.fullName}
-							</h1>
-							{!isEditing && getUserHandle(user) && (
-								<p className="mt-1.5 break-all text-base text-north-600 sm:text-lg">
-									<span className="sr-only">Никнейм: </span>@{getUserHandle(user)}
-								</p>
-							)}
-							{!isEditing && (
-								<ProfileStats
-									connectionCount={connectionCount}
-									communityCount={userCommunities.length}
-								/>
-							)}
-						</div>
-						<div className="col-start-2 row-start-1 min-w-0 max-w-full justify-self-end pt-16 sm:pt-20">
+						<div className="profile-actions">
 							{isOwnProfile &&
 								(isEditing ? (
-									<div className="flex flex-wrap justify-end gap-2">
+									<>
 										<button
 											type="submit"
 											form={PROFILE_FORM_ID}
 											disabled={isSaving || processingImages}
 											aria-busy={isSaving}
-											className="inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-north-100 px-4 py-2.5 text-sm font-semibold text-north-700 transition-colors hover:bg-north-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:text-base"
+											className="profile-follow"
 										>
 											{isSaving ? (
 												<Loader2 size={16} className="animate-spin motion-reduce:animate-none" />
 											) : (
-												<Save size={16} />
-											)}{" "}
+												<Save size={16} aria-hidden="true" />
+											)}
 											{isSaving ? "Сохраняем…" : "Сохранить"}
 										</button>
 										<button
 											type="button"
 											onClick={handleCancel}
 											disabled={isSaving}
-											className="inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-north-100 px-4 py-2.5 text-sm font-semibold text-north-700 transition-colors hover:bg-north-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:text-base"
+											className="profile-follow profile-follow--quiet"
 										>
-											<X size={16} /> Отмена
+											<X size={16} aria-hidden="true" /> Отмена
 										</button>
-									</div>
+									</>
 								) : (
 									<button
 										type="button"
@@ -396,65 +386,69 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 											setSaved(false);
 											setIsEditing(true);
 										}}
-										aria-label="Редактировать профиль"
-										className="inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-north-100 px-4 py-2.5 text-sm font-semibold text-north-700 transition-colors hover:bg-north-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:text-base"
+										className="profile-follow profile-follow--quiet"
 									>
-										<span className="sm:hidden">Изменить</span>
-										<span className="hidden sm:inline">Редактировать профиль</span>
+										Редактировать
 									</button>
 								))}
-							{!isEditing && !isOwnProfile && (
-								<div className="max-w-48">
-									{currentUser ? (
-										<button
-											type="button"
-											onClick={toggleFollow}
-											disabled={followPending}
-											aria-busy={followPending}
-											className={`inline-flex min-h-11 max-w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:text-base ${isFollowing ? "bg-north-100 text-north-700 hover:bg-north-200" : "bg-north-800 text-white hover:bg-north-700"}`}
-										>
-											{followPending ? (
-												<>
-													<Loader2 size={16} className="animate-spin motion-reduce:animate-none" />{" "}
-													Обновляем…
-												</>
-											) : isFollowing ? (
-												<>
-													<UserMinus size={16} aria-hidden="true" className="shrink-0" /> Отписаться
-												</>
-											) : (
-												<>
-													<UserPlus size={16} aria-hidden="true" className="shrink-0" /> Подписаться
-												</>
-											)}
-										</button>
-									) : (
-										<p className="text-sm text-north-600">
-											<Link
-												to="/login"
-												state={{ from: `/profile/${user.id}` }}
-												className="text-north-900 font-medium underline underline-offset-2"
-											>
-												Войдите
-											</Link>
-											, чтобы подписаться на этого участника.
-										</p>
+							{!isEditing && !isOwnProfile && currentUser && (
+								<FollowButton active={isFollowing} pending={followPending} onClick={toggleFollow} />
+							)}
+						</div>
+						<div className="profile-main">
+							<div>
+								<h1 ref={headingRef} tabIndex={-1} className="profile-name">
+									{user.fullName}
+									{handle && (
+										<span className="profile-handle">
+											<span className="sr-only">Никнейм: </span>@{handle}
+										</span>
 									)}
+								</h1>
+								{role && <p className="profile-role">{role}</p>}
+								{location && (
+									<p className="profile-location">
+										<MapPin size={15} aria-hidden="true" />
+										<span>{location}</span>
+									</p>
+								)}
+								{readers.length > 0 && (
+									<p className="profile-readers">
+										<span className="profile-readers__faces">
+											{shownReaders.map((reader) => (
+												<img key={reader.id} src={reader.avatarUrl} alt="" />
+											))}
+										</span>
+										{readerLabel}
+									</p>
+								)}
+							</div>
+							{telegram && (
+								<div className="profile-links">
+									<a
+										className="profile-link"
+										href={`https://t.me/${encodeURIComponent(telegram)}`}
+										target="_blank"
+										rel="noopener noreferrer"
+										aria-label={`Telegram: @${telegram}`}
+									>
+										<Send size={16} aria-hidden="true" />
+										Telegram
+										<ArrowUpRight size={14} aria-hidden="true" />
+									</a>
 								</div>
 							)}
 						</div>
+						{followError && (
+							<p role="alert" className="profile-alert">
+								{followError}
+							</p>
+						)}
 					</div>
-					{followError && (
-						<p role="alert" className="mt-4 text-sm text-red-700">
-							{followError}
-						</p>
-					)}
-					{!isEditing && <MemberDetails user={user} communities={userCommunities} />}
-				</div>
-			</section>
-			<div>
-				<div className={isEditing ? "mb-8" : undefined}>
-					{isEditing && (
+				</section>
+
+				{isEditing ? (
+					<div className="profile-editor">
 						<ProfileEditor
 							user={user}
 							users={allUsers}
@@ -464,12 +458,14 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 							onSave={handleSave}
 							onCancel={handleCancel}
 						/>
-					)}
-				</div>
+					</div>
+				) : (
+					<MemberDetails user={user} communities={memberships} />
+				)}
 
-				<div className="pt-2">
-					<h2 className="font-serif text-xl font-bold text-north-900 mb-6">Публикации</h2>
-					<div className="space-y-4">
+				<section className="profile-posts" aria-labelledby="profile-posts-title">
+					<h2 id="profile-posts-title">Публикации</h2>
+					<div className="profile-posts__list">
 						{userArticles.map((article) => (
 							<FeedPost
 								key={article.id}
@@ -477,7 +473,7 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 								author={user}
 								community={
 									article.communityId
-										? userCommunities.find((c) => c.id === article.communityId)
+										? communities.find((item) => item.id === article.communityId)
 										: undefined
 								}
 								users={allUsers}
@@ -490,7 +486,7 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 							/>
 						))}
 						{!articlesLoading && userArticles.length === 0 && (
-							<p className="text-north-400 italic">Пока нет публикаций.</p>
+							<p className="profile-posts__empty">Пока нет публикаций.</p>
 						)}
 						<InfiniteScrollSentinel
 							hasMore={articlesHasMore}
@@ -498,7 +494,7 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 							onLoadMore={loadMoreArticles}
 						/>
 					</div>
-				</div>
+				</section>
 			</div>
 		</div>
 	);

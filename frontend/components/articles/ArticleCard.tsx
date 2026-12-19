@@ -2,6 +2,7 @@ import { Eye, MessageSquare } from "lucide-react";
 import type React from "react";
 import { Link } from "react-router-dom";
 import type { Article as ArticleType, Community, User as UserType } from "../../types";
+import { getCommunityIcon } from "../../utils/community";
 import { getUserHandle } from "../../utils/profile";
 import CommunityPostBadge from "../ui/CommunityPostBadge";
 import ArticleReactionsControl from "./ArticleReactionsControl";
@@ -83,7 +84,11 @@ const ArticleCard: React.FC<Props> = ({
 
 			{community && (
 				<div className="mb-4">
-					<CommunityPostBadge communityId={community.id} name={community.name} />
+					<CommunityPostBadge
+						communityId={community.id}
+						name={community.name}
+						imageUrl={getCommunityIcon(community)}
+					/>
 				</div>
 			)}
 

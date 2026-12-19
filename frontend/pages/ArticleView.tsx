@@ -10,6 +10,7 @@ import CommunityPostBadge from "../components/ui/CommunityPostBadge";
 import { useToast } from "../components/ui/ToastProvider";
 import { api } from "../services/api";
 import type { Article as ArticleType, Community, User as UserType } from "../types";
+import { getCommunityIcon } from "../utils/community";
 import { getUserHandle } from "../utils/profile";
 
 type Props = {
@@ -139,9 +140,11 @@ const ArticleView: React.FC<Props> = ({ currentUser }) => {
 			</Link>
 
 			<div className="mb-8">
-				<h1 className="font-serif text-4xl md:text-5xl font-bold text-north-900 mb-4 leading-tight">
-					{article.title}
-				</h1>
+				{article.title.trim() && (
+					<h1 className="font-serif text-4xl md:text-5xl font-bold text-north-900 mb-4 leading-tight">
+						{article.title}
+					</h1>
+				)}
 				<div className="flex flex-wrap gap-2 mb-6">
 					{(article.audience ?? "public") === "community_only" ? (
 						<span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">
@@ -238,7 +241,11 @@ const ArticleView: React.FC<Props> = ({ currentUser }) => {
 
 			{community && (
 				<div className="mb-10 border-b border-north-200 pb-8">
-					<CommunityPostBadge communityId={community.id} name={community.name} />
+					<CommunityPostBadge
+						communityId={community.id}
+						name={community.name}
+						imageUrl={getCommunityIcon(community)}
+					/>
 				</div>
 			)}
 

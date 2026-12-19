@@ -1,10 +1,19 @@
+import {
+	Building2,
+	Coffee,
+	Flag,
+	Heart,
+	type LucideIcon,
+	MessageCircle,
+	Sparkles,
+	Sprout,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Community, User } from "../../types";
-import { ProfileMeta } from "./ProfileSummary";
 
 function Bio({ text }: { text: string }) {
 	return (
-		<p className="whitespace-pre-wrap break-words leading-7 text-north-700">
+		<p className="profile-about__text">
 			{text.split(/(https?:\/\/[^\s]+)/g).map((part, index) =>
 				/^https?:\/\//.test(part) ? (
 					<a
@@ -13,7 +22,6 @@ function Bio({ text }: { text: string }) {
 						href={part}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="rounded text-north-800 underline decoration-north-300 underline-offset-4 hover:decoration-north-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500"
 					>
 						{part}
 					</a>
@@ -25,6 +33,15 @@ function Bio({ text }: { text: string }) {
 	);
 }
 
+const OFFER_LOOK: Record<string, { icon: LucideIcon; tone: string }> = {
+	"Открыт к общению": { icon: MessageCircle, tone: "mint" },
+	"Готов выпить кофе": { icon: Coffee, tone: "peach" },
+	"Могу показать офис": { icon: Building2, tone: "sand" },
+	"Готов помочь советом": { icon: Sprout, tone: "lime" },
+	"Хочу дружить": { icon: Heart, tone: "rose" },
+	"Ищу работу": { icon: Flag, tone: "yellow" },
+};
+
 export default function MemberDetails({
 	user,
 	communities,
@@ -33,74 +50,62 @@ export default function MemberDetails({
 	communities: Community[];
 }) {
 	const offers = [...new Set(user.clubOffers ?? [])];
+	const intro = user.bio.trim();
+	const aboutClub = user.aboutClub?.trim() ?? "";
+	const hasRows = Boolean(intro || offers.length > 0 || aboutClub || communities.length > 0);
 
 	return (
-		<div className="mt-5 space-y-5">
-			<section aria-label="О себе" className="max-w-2xl">
-				{user.bio.trim() ? (
-					<Bio text={user.bio} />
-				) : (
-					<p className="text-sm text-north-500">Участник пока не рассказал о себе.</p>
+		<section className="profile-about" aria-labelledby="profile-about-title">
+			<h2 id="profile-about-title">Обо мне</h2>
+			{!hasRows && <p className="profile-about__empty">Участник пока не заполнил этот раздел.</p>}
+			{hasRows && (
+			<dl>
+				{intro && (
+					<div className="profile-about__row">
+						<dt>Интро</dt>
+						<dd>
+							<Bio text={intro} />
+						</dd>
+					</div>
 				)}
-			</section>
-
-			<ProfileMeta user={user} />
-
-			<section aria-labelledby="member-offers">
-				<h2 id="member-offers" className="mb-2.5 text-sm font-medium text-north-600">
-					Для клуба я…
-				</h2>
-				{offers.length > 0 && (
-					<ul className="flex flex-wrap gap-2">
-						{offers.map((offer) => (
-							<li
-								key={offer}
-								className="max-w-full break-words rounded-full bg-north-100 px-3 py-1.5 text-sm text-north-700"
-							>
-								{offer}
-							</li>
-						))}
-					</ul>
+				{(offers.length > 0 || aboutClub) && (
+					<div className="profile-about__row">
+						<dt>Для сообщества я</dt>
+						<dd>
+							{offers.length > 0 && (
+								<ul className="profile-chips">
+									{offers.map((offer) => {
+										const look = OFFER_LOOK[offer] ?? { icon: Sparkles, tone: "lime" };
+										const Icon = look.icon;
+										return (
+											<li key={offer} className={`profile-chip profile-chip--${look.tone}`}>
+												<Icon size={14} aria-hidden="true" />
+												{offer}
+											</li>
+										);
+									})}
+								</ul>
+							)}
+							{aboutClub && <p className="profile-note">{aboutClub}</p>}
+						</dd>
+					</div>
 				)}
-				{user.aboutClub?.trim() && (
-					<p
-						className={`${offers.length > 0 ? "mt-3 " : ""}max-w-2xl whitespace-pre-wrap break-words leading-7 text-north-700`}
-					>
-						{user.aboutClub}
-					</p>
+				{communities.length > 0 && (
+					<div className="profile-about__row">
+						<dt>Подписки на сообщества</dt>
+						<dd>
+							<ul className="profile-communities">
+								{communities.map((community) => (
+									<li key={community.id}>
+										<Link to={`/community/${community.id}`}>{community.name}</Link>
+									</li>
+								))}
+							</ul>
+						</dd>
+					</div>
 				)}
-				{offers.length === 0 && !user.aboutClub?.trim() && (
-					<p className="text-sm text-north-500">Участник пока не заполнил этот раздел.</p>
-				)}
-			</section>
-
-			<section aria-labelledby="member-communities">
-				<h2 id="member-communities" className="mb-2 text-sm font-medium text-north-600">
-					Сообщества
-				</h2>
-				{communities.length > 0 ? (
-					<ul className="flex flex-wrap gap-x-4 gap-y-2">
-						{communities.map((community) => (
-							<li key={community.id} className="min-w-0 max-w-full">
-								<Link
-									to={`/community/${community.id}`}
-									className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg py-1 text-sm font-medium text-north-700 transition-colors hover:text-north-900 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-4"
-								>
-									<img
-										src={community.coverUrl}
-										alt=""
-										className="h-7 w-7 shrink-0 rounded-full object-cover"
-										loading="lazy"
-									/>
-									<span className="min-w-0 break-words">{community.name}</span>
-								</Link>
-							</li>
-						))}
-					</ul>
-				) : (
-					<p className="text-sm text-north-500">Пока не состоит в сообществах.</p>
-				)}
-			</section>
-		</div>
+			</dl>
+			)}
+		</section>
 	);
 }

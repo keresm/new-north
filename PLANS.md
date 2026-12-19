@@ -53,11 +53,12 @@ Shipped:
   available in the feed and article view, protected by article visibility checks.
 - Communities: create, join/leave, members, promote, block, community feed.
 - Profiles, follows, author leaderboard, editable profile fields.
-- Member profiles use one continuous white surface: cover, overlapping avatar,
-  edit/follow action on the right, then a prominent name, handle, and inline
-  connection/community counts. Bio, work, location, Telegram, registration date,
-  club offers, and community links continue below without separate cards or a
-  sidebar. The layout wraps on mobile.
+- Signed-in pages share the homepage header. Member profiles use that header and
+  the profile mock below it: a cover card with an overlapping avatar, name and
+  @nickname, occupation, location, reader avatars, Telegram, and a follow or edit
+  action; a separate «Обо мне» card for the bio, club offers, and community
+  subscriptions; publications use the homepage `FeedPost` cards. The layout wraps
+  on mobile.
 - Profile editing covers every registration field and profile images, with
   validation, cancel, saving/error feedback, and immediate header updates.
 - Telegram-code auth flow (development stub).
@@ -222,8 +223,8 @@ There are currently no tests and no CI pipeline.
 - `/api/users` and the leaderboard still return the full list.
 - Offset pagination may duplicate or skip entries when posts are created between pages.
 - Uploaded images are stored as base64 data URLs in PostgreSQL.
-- Mock mode persists data in `localStorage` under `new-north:mock:v4:`; existing v3
-  profiles, posts, sessions, memberships and bookmarks migrate without a reset.
+- Mock mode persists data in `localStorage` under `new-north:mock:v6:`; v6 resets
+  older local mock data so new "today" seed posts are loaded.
 - Seed IDs and data are intended for development/testing only.
 - Production login/registration return `503` until real Telegram auth is
   implemented; the production site is read-only.

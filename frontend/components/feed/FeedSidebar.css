@@ -76,7 +76,6 @@
 	transform: scale(1.14);
 }
 .nn-sidebar-name,
-.nn-sidebar-nickname,
 .nn-sidebar-description {
 	display: block;
 	min-width: 0;
@@ -117,11 +116,6 @@
 .nn-sidebar-person-heading {
 	grid-column: 2;
 	min-width: 0;
-}
-.nn-sidebar-nickname {
-	color: #55617a;
-	font-size: 14px;
-	line-height: 1.3;
 }
 .nn-sidebar-person-details {
 	grid-column: 2;

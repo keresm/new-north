@@ -64,6 +64,8 @@ const httpApi = {
 		request<void>(`/users/${maybeTargetId ?? id}/follow`, { method: "DELETE" }),
 	getFollowing: (id: string) =>
 		request<string[] | null>(`/users/${id}/following`).then((ids) => ids ?? []),
+	getFollowers: (id: string) =>
+		request<string[] | null>(`/users/${id}/followers`).then((ids) => ids ?? []),
 	isFollowing: (id: string) => request<{ following: boolean }>(`/users/${id}/is-following`),
 
 	// Leaderboard
@@ -221,6 +223,7 @@ const READ_METHODS = new Set([
 	"getUser",
 	"getUsers",
 	"getFollowing",
+	"getFollowers",
 	"isFollowing",
 	"getLeaderboard",
 	"getFeed",

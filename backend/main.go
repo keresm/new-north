@@ -93,6 +93,7 @@ func main() {
 	r.With(authMiddleware).Post("/api/users/{id}/follow", userH.FollowUser)
 	r.With(authMiddleware).Delete("/api/users/{id}/follow", userH.UnfollowUser)
 	r.Get("/api/users/{id}/following", userH.GetFollowing)
+	r.Get("/api/users/{id}/followers", userH.GetFollowers)
 	r.With(authMiddleware).Get("/api/users/{id}/is-following", userH.IsFollowing)
 
 	// Author leaderboard

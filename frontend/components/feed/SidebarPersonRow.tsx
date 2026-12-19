@@ -1,9 +1,7 @@
 import { Link } from "react-router-dom";
 import type { User } from "../../types";
-import { getUserHandle } from "../../utils/profile";
 
 export default function PersonRow({ user }: { user: User }) {
-	const handle = getUserHandle(user);
 	const location = user.city?.trim() || user.country?.trim();
 	const profileUrl = `/profile/${user.id}`;
 	return (
@@ -27,11 +25,6 @@ export default function PersonRow({ user }: { user: User }) {
 				<span className="nn-sidebar-name" title={user.fullName}>
 					{user.fullName}
 				</span>
-				{handle && (
-					<span className="nn-sidebar-nickname" title={`@${handle}`}>
-						@{handle}
-					</span>
-				)}
 			</Link>
 			<div className="nn-sidebar-person-details">
 				{user.occupation?.trim() && (

@@ -633,6 +633,23 @@ func (s *Store) UnfollowUser(followerID, targetUserID string) {
 		followerID, targetUserID)
 }
 
+func (s *Store) GetFollowers(targetID string) []string {
+	ctx := context.Background()
+	rows, err := s.db.Pool.Query(ctx, "SELECT follower_id FROM follows WHERE target_id = $1", targetID)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+
+	var result []string
+	for rows.Next() {
+		var followerID string
+		rows.Scan(&followerID)
+		result = append(result, followerID)
+	}
+	return result
+}
+
 func (s *Store) GetFollowing(followerID string) []string {
 	ctx := context.Background()
 	rows, err := s.db.Pool.Query(ctx, "SELECT target_id FROM follows WHERE follower_id = $1", followerID)

@@ -1,6 +1,6 @@
 import { LogOut, PenTool } from "lucide-react";
 import type React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Button from "../components/ui/Button";
 import type { User } from "../types";
 
@@ -10,8 +10,7 @@ type Props = {
 };
 
 const Header: React.FC<Props> = ({ user, onLogout }) => {
-	const { pathname } = useLocation();
-	if (user && pathname === "/") {
+	if (user) {
 		return (
 			<header className="home-header">
 				<Link className="home-header__logo" to="/" aria-label="New-North — главная">
