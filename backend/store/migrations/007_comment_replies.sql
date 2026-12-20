@@ -1,0 +1,2 @@
+ALTER TABLE comments
+    ADD COLUMN IF NOT EXISTS parent_id TEXT REFERENCES comments(id) ON DELETE CASCADE;

@@ -73,11 +73,39 @@ export default function FeedPost({
 						<span aria-hidden="true">·</span>
 						<PublicationTime value={article.createdAt} />
 					</span>
-					{format === "long" && <span className="feed-post__format">Пост</span>}
+					{format === "long" && (
+						<span className="nn-tag nn-tag--post">
+							<span className="nn-tag__emoji" aria-hidden="true">
+								📝
+							</span>
+							Пост
+						</span>
+					)}
+					{format === "short" && article.tag === "question" && (
+						<span className="nn-tag nn-tag--question">
+							<span className="nn-tag__emoji" aria-hidden="true">
+								❓
+							</span>
+							Вопрос
+						</span>
+					)}
+					{format === "short" && article.tag === "looking" && (
+						<span className="nn-tag nn-tag--looking">
+							<span className="nn-tag__emoji" aria-hidden="true">
+								🔎
+							</span>
+							Ищу
+						</span>
+					)}
 					{community && (
-						<Link to={`/community/${community.id}`} className="feed-post__club">
+						<Link
+							to={`/community/${community.id}`}
+							className="nn-tag nn-tag--with-logo feed-post__club"
+							aria-label={`Сообщество «${community.name}»`}
+							title={`Открыть сообщество «${community.name}»`}
+						>
 							<img
-								className="feed-post__club-logo"
+								className="nn-tag__logo"
 								src={getCommunityIcon(community)}
 								alt=""
 								width={22}

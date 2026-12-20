@@ -23,6 +23,10 @@ func (h *ArticleHandler) writeArticle(w http.ResponseWriter, r *http.Request, st
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "unable to load bookmarks"})
 		return
 	}
+	if err := h.Store.LoadCommentVotes([]*models.Article{article}, viewerID); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "unable to load comment votes"})
+		return
+	}
 	writeJSON(w, status, article)
 }
 
@@ -157,11 +161,27 @@ func (h *ArticleHandler) AddComment(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request"})
 		return
 	}
+	var parentID *string
+	if input.ParentID != nil && *input.ParentID != "" {
+		found := false
+		for _, existing := range article.Comments {
+			if existing.ID == *input.ParentID {
+				found = true
+				break
+			}
+		}
+		if !found {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "parent comment not found"})
+			return
+		}
+		parentID = input.ParentID
+	}
 	comment := &models.Comment{
 		ID:        models.NewID(),
 		AuthorID:  userID,
 		Text:      input.Text,
 		CreatedAt: time.Now().UTC().Format(time.RFC3339),
+		ParentID:  parentID,
 	}
 	updated := h.Store.AddComment(articleID, comment)
 	if updated == nil {
@@ -193,6 +213,42 @@ func (h *ArticleHandler) ToggleReaction(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	updated := h.Store.ToggleArticleReaction(articleID, userID, input.Emoji)
+	if updated == nil {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "article not found"})
+		return
+	}
+	h.writeArticle(w, r, http.StatusOK, updated)
+}
+
+func (h *ArticleHandler) ToggleCommentVote(w http.ResponseWriter, r *http.Request) {
+	userID, ok := getUserID(r)
+	if !ok {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return
+	}
+	articleID := r.PathValue("id")
+	commentID := r.PathValue("commentId")
+	article := h.Store.GetArticleByID(articleID)
+	if article == nil {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "article not found"})
+		return
+	}
+	if !h.Store.CanViewArticle(userID, article) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "community_only"})
+		return
+	}
+	found := false
+	for _, comment := range article.Comments {
+		if comment.ID == commentID {
+			found = true
+			break
+		}
+	}
+	if !found {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "comment not found"})
+		return
+	}
+	updated := h.Store.ToggleCommentVote(articleID, commentID, userID)
 	if updated == nil {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "article not found"})
 		return

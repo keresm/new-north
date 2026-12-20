@@ -59,6 +59,7 @@ const CommunityView: React.FC<Props> = ({ currentUser }) => {
 	}, [refresh, reloadArticles]);
 
 	useEffect(() => {
+		window.scrollTo(0, 0);
 		setCommunity(null);
 		setLoadError(false);
 		void refresh();

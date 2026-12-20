@@ -93,6 +93,15 @@ func (h *UserHandler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	if input.ClubOffers != nil {
 		user.ClubOffers = *input.ClubOffers
 	}
+	if input.GithubURL != nil {
+		user.GithubURL = strings.TrimSpace(*input.GithubURL)
+	}
+	if input.Roles != nil {
+		user.Roles = *input.Roles
+	}
+	if input.Hobbies != nil {
+		user.Hobbies = *input.Hobbies
+	}
 	if input.AvatarURL != nil {
 		user.AvatarURL = *input.AvatarURL
 	}

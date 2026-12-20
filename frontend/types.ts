@@ -12,6 +12,9 @@ export interface User {
 	company?: string;
 	aboutClub?: string;
 	clubOffers?: string[];
+	githubUrl?: string;
+	roles?: string[];
+	hobbies?: string[];
 	joinedAt: string;
 }
 
@@ -20,6 +23,10 @@ export interface Comment {
 	authorId: string;
 	text: string;
 	createdAt: string;
+	parentId?: string;
+	votesCount?: number;
+	voted?: boolean;
+	voterIds?: string[];
 }
 
 /** Реакция эмодзи к статье (как в iMessage) */
@@ -39,6 +46,9 @@ export interface ArticleBlock {
 /** public — в общей ленте и у сообщества; community_only — только лента сообщества («только для своих») */
 export type ArticleAudience = "public" | "community_only";
 
+/** Необязательный тег короткого поста */
+export type ShortPostTag = "question" | "looking";
+
 export interface Article {
 	id: string;
 	authorId: string;
@@ -46,6 +56,8 @@ export interface Article {
 	communityId?: string;
 	/** По умолчанию public */
 	audience?: ArticleAudience;
+	/** Тег короткого поста: вопрос или «ищу» */
+	tag?: ShortPostTag;
 	title: string;
 	preview: string;
 	content: string; // Deprecated: mainly used for preview generation or legacy articles
@@ -109,6 +121,9 @@ export interface RegisterInput {
 	company: string;
 	aboutClub: string;
 	clubOffers: string[];
+	githubUrl?: string;
+	roles?: string[];
+	hobbies?: string[];
 }
 
 export interface LeaderboardEntry {

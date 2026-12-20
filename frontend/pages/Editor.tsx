@@ -23,6 +23,7 @@ import type {
 	Article as ArticleType,
 	BlockType,
 	Community,
+	ShortPostTag,
 	User as UserType,
 } from "../types";
 import {
@@ -52,6 +53,7 @@ const Editor: React.FC<Props> = ({ currentUser }) => {
 	const [audience, setAudience] = useState<ArticleAudience>("public");
 	const [existingArticle, setExistingArticle] = useState<ArticleType | undefined>(undefined);
 	const [format, setFormat] = useState<PostFormat | null>(null);
+	const [shortTag, setShortTag] = useState<ShortPostTag | "">("");
 	const [loadingExisting, setLoadingExisting] = useState(!!id);
 
 	useEffect(() => {
@@ -75,6 +77,7 @@ const Editor: React.FC<Props> = ({ currentUser }) => {
 			setTitle(existing.title);
 			setCommunityId(existing.communityId || "");
 			setAudience(existing.audience ?? "public");
+			setShortTag(existing.tag ?? "");
 			const nextFormat = getPostFormat(existing);
 			setFormat(nextFormat);
 			if (nextFormat === "short") {
@@ -210,6 +213,7 @@ const Editor: React.FC<Props> = ({ currentUser }) => {
 				authorId: existing?.authorId ?? currentUser.id,
 				communityId: resolvedCommunityId,
 				audience: resolvedAudience,
+				tag: isShort ? shortTag || undefined : undefined,
 				title: isShort ? "" : title,
 				preview: previewText,
 				content: "See blocks",
@@ -456,6 +460,31 @@ const Editor: React.FC<Props> = ({ currentUser }) => {
 
 				{isShort ? (
 					<div className="rounded-xl border border-north-200 bg-white p-4">
+						<div className="mb-3 flex flex-wrap items-center gap-2">
+							<span className="mr-1 text-sm font-medium text-north-600">Тег:</span>
+							{[
+								{ value: "", label: "Без тега" },
+								{ value: "question", label: "❓ Вопрос" },
+								{ value: "looking", label: "🔎 Ищу" },
+							].map((option) => {
+								const selected = shortTag === option.value;
+								return (
+									<button
+										key={option.value}
+										type="button"
+										aria-pressed={selected}
+										onClick={() => setShortTag(option.value as ShortPostTag | "")}
+										className={`inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 ${
+											selected
+												? "border-north-800 bg-north-800 text-white"
+												: "border-north-200 bg-white text-north-700 hover:bg-north-50"
+										}`}
+									>
+										{option.label}
+									</button>
+								);
+							})}
+						</div>
 						<textarea
 							className="min-h-[168px] w-full resize-none border-none bg-transparent px-0 text-lg leading-relaxed placeholder-north-300 focus:ring-0"
 							placeholder="Что нового?"

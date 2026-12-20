@@ -223,7 +223,7 @@ There are currently no tests and no CI pipeline.
 - `/api/users` and the leaderboard still return the full list.
 - Offset pagination may duplicate or skip entries when posts are created between pages.
 - Uploaded images are stored as base64 data URLs in PostgreSQL.
-- Mock mode persists data in `localStorage` under `new-north:mock:v6:`; v6 resets
+- Mock mode persists data in `localStorage` under `new-north:mock:v9:`; v9 resets
   older local mock data so new "today" seed posts are loaded.
 - Seed IDs and data are intended for development/testing only.
 - Production login/registration return `503` until real Telegram auth is

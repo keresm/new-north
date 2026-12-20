@@ -18,6 +18,9 @@ var initialUsers = []models.User{
 		AvatarURL:      "/mocks/avatar-ayaan.jpg",
 		BannerURL:      "/mocks/cover-ayaan.jpg",
 		Bio:            "Founder of New-North. Love coding and hiking in Lena Pillars.",
+		GithubURL:      "https://github.com/ayaan-north",
+		Roles:          []string{"Основатель", "Люблю кофе", "Северянин"},
+		Hobbies:        []string{"Походы", "Шахматы", "Музыка"},
 		JoinedAt:       "2025-01-01T00:00:00Z",
 	},
 	{
@@ -27,6 +30,9 @@ var initialUsers = []models.User{
 		AvatarURL:      "/mocks/avatar-lena.jpg",
 		BannerURL:      "/mocks/cover-lena.jpg",
 		Bio:            "Фронтенд и горы. Пишу о коде и путешествиях по Якутии.",
+		GithubURL:      "https://github.com/lena-dev",
+		Roles:          []string{"Разработчик", "Люблю кофе"},
+		Hobbies:        []string{"Походы", "Книги"},
 		JoinedAt:       "2025-01-02T00:00:00Z",
 	},
 }

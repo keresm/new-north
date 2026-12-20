@@ -1,7 +1,7 @@
 import { Check, Loader2, Save } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { RegisterInput, User } from "../../types";
-import { CLUB_OFFER_OPTIONS } from "../../utils/profile";
+import { CLUB_OFFER_OPTIONS, HOBBY_OPTIONS, ROLE_OPTIONS } from "../../utils/profile";
 import Button from "../ui/Button";
 import CountryCombobox from "../ui/CountryCombobox";
 import Input from "../ui/Input";
@@ -27,7 +27,9 @@ export default function ProfileEditor({
 	onSave: (values: RegisterInput) => Promise<void>;
 	onCancel: () => void;
 }) {
-	const [values, setValues] = useState<RegisterInput>({
+	const [values, setValues] = useState<
+		RegisterInput & { githubUrl: string; roles: string[]; hobbies: string[] }
+	>({
 		fullName: user.fullName,
 		nickname: user.nickname ?? "",
 		telegramHandle: user.telegramHandle,
@@ -39,11 +41,16 @@ export default function ProfileEditor({
 		company: user.company ?? "",
 		aboutClub: user.aboutClub ?? "",
 		clubOffers: [...(user.clubOffers ?? [])],
+		githubUrl: user.githubUrl ?? "",
+		roles: [...(user.roles ?? [])],
+		hobbies: [...(user.hobbies ?? [])],
 	});
 	const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 	const formRef = useRef<HTMLFormElement>(null);
 	const errorRef = useRef<HTMLParagraphElement>(null);
 	const offerOptions = [...new Set([...CLUB_OFFER_OPTIONS, ...values.clubOffers])];
+	const roleOptions = [...new Set([...ROLE_OPTIONS, ...values.roles])];
+	const hobbyOptions = [...new Set([...HOBBY_OPTIONS, ...values.hobbies])];
 	useEffect(() => {
 		if (error && !saving) errorRef.current?.focus();
 	}, [error, saving]);
@@ -67,6 +74,7 @@ export default function ProfileEditor({
 			occupation: values.occupation.trim(),
 			company: values.company.trim(),
 			aboutClub: values.aboutClub.trim(),
+			githubUrl: values.githubUrl.trim(),
 		};
 		const errors: FieldErrors = {};
 		if (!cleaned.fullName) errors.fullName = "Укажите имя и фамилию";
@@ -140,7 +148,14 @@ export default function ProfileEditor({
 							className="min-h-11"
 							placeholder="username"
 						/>
-						<div className="hidden sm:block" />
+						<Input
+							label="GitHub"
+							autoComplete="url"
+							value={values.githubUrl}
+							onChange={(e) => update("githubUrl", e.target.value)}
+							className="min-h-11"
+							placeholder="https://github.com/username"
+						/>
 						<CountryCombobox
 							label="Страна"
 							value={values.country}
@@ -178,6 +193,60 @@ export default function ProfileEditor({
 					<p className="mt-1 text-right text-xs tabular-nums text-north-500">
 						{values.bio.length}/500
 					</p>
+					<div className="mt-5">
+						<p className="mb-2 text-sm font-medium text-north-600">Я</p>
+						<div className="flex flex-wrap gap-2">
+							{roleOptions.map((role) => {
+								const selected = values.roles.includes(role);
+								return (
+									<button
+										key={role}
+										type="button"
+										aria-pressed={selected}
+										onClick={() =>
+											update(
+												"roles",
+												selected
+													? values.roles.filter((item) => item !== role)
+													: [...values.roles, role],
+											)
+										}
+										className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-4 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 ${selected ? "border-north-800 bg-north-800 text-white" : "border-north-200 bg-white text-north-700 hover:bg-north-50"}`}
+									>
+										{selected && <Check size={16} aria-hidden="true" className="shrink-0" />}
+										<span className="break-words">{role}</span>
+									</button>
+								);
+							})}
+						</div>
+					</div>
+					<div className="mt-5">
+						<p className="mb-2 text-sm font-medium text-north-600">Хобби</p>
+						<div className="flex flex-wrap gap-2">
+							{hobbyOptions.map((hobby) => {
+								const selected = values.hobbies.includes(hobby);
+								return (
+									<button
+										key={hobby}
+										type="button"
+										aria-pressed={selected}
+										onClick={() =>
+											update(
+												"hobbies",
+												selected
+													? values.hobbies.filter((item) => item !== hobby)
+													: [...values.hobbies, hobby],
+											)
+										}
+										className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-4 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 ${selected ? "border-north-800 bg-north-800 text-white" : "border-north-200 bg-white text-north-700 hover:bg-north-50"}`}
+									>
+										{selected && <Check size={16} aria-hidden="true" className="shrink-0" />}
+										<span className="break-words">{hobby}</span>
+									</button>
+								);
+							})}
+						</div>
+					</div>
 				</section>
 				<section
 					aria-labelledby="edit-work-title"
@@ -208,7 +277,7 @@ export default function ProfileEditor({
 					className="rounded-2xl border border-north-200 bg-white p-5 sm:p-6"
 				>
 					<h2 id="edit-club-title" className="mb-3 font-serif text-lg font-bold text-north-900">
-						Для клуба я…
+						Для сообщества я…
 					</h2>
 					<p className="mb-4 text-sm text-north-600">Выберите всё, что вам подходит.</p>
 					<div className="mb-5 flex flex-wrap gap-2">

@@ -93,16 +93,20 @@ const httpApi = {
 
 	deleteArticle: (id: string) => request<void>(`/articles/${id}`, { method: "DELETE" }),
 
-	addComment: (articleId: string, text: string) =>
+	addComment: (articleId: string, text: string, parentId?: string) =>
 		request<Article>(`/articles/${articleId}/comments`, {
 			method: "POST",
-			body: JSON.stringify({ text }),
+			body: JSON.stringify(parentId ? { text, parentId } : { text }),
 		}),
 
 	toggleReaction: (articleId: string, emoji: string) =>
 		request<Article>(`/articles/${articleId}/reactions`, {
 			method: "POST",
 			body: JSON.stringify({ emoji }),
+		}),
+	toggleCommentVote: (articleId: string, commentId: string) =>
+		request<Article>(`/articles/${articleId}/comments/${commentId}/vote`, {
+			method: "POST",
 		}),
 	setArticleBookmark: (articleId: string, saved: boolean) =>
 		request<{ bookmarked: boolean; bookmarksCount: number }>(`/articles/${articleId}/bookmark`, {

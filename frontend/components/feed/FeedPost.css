@@ -63,42 +63,10 @@
 	gap: 6px;
 	white-space: nowrap;
 }
-.feed-post__format {
-	display: inline-flex;
-	align-items: center;
-	min-height: 22px;
-	padding: 2px 9px;
-	border-radius: 999px;
-	background: #e8eefc;
-	color: #2b50e6;
-	font-size: 12px;
-	font-weight: 600;
-	line-height: 16px;
-	white-space: nowrap;
-}
 .feed-post__club {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	min-height: 28px;
-	max-width: 100%;
+	align-self: flex-start;
+	margin-top: -3px;
 	margin-left: auto;
-	padding: 3px 12px 3px 3px;
-	border-radius: 999px;
-	background: #edf0f7;
-	color: #2a3650;
-	font-size: 13px;
-	font-weight: 700;
-	line-height: 22px;
-	overflow-wrap: anywhere;
-}
-.feed-post__club-logo {
-	flex: none;
-	width: 22px;
-	height: 22px;
-	border-radius: 50%;
-	background: #fff;
-	object-fit: cover;
 }
 .feed-post__club > span {
 	min-width: 0;

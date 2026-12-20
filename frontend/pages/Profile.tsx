@@ -1,4 +1,4 @@
-import { ArrowUpRight, Loader2, MapPin, Save, Send, Upload, X } from "lucide-react";
+import { ArrowUpRight, Github, Loader2, Save, Send, Upload, X } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
@@ -63,6 +63,7 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 
 	useEffect(() => {
 		if (!id) return;
+		window.scrollTo(0, 0);
 		let cancelled = false;
 		imageEditVersion.current += 1;
 		setPendingImageReads(0);
@@ -249,6 +250,12 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 	const role = [user.occupation?.trim(), user.company?.trim()].filter(Boolean).join(" at ");
 	const location = [user.city?.trim(), user.country?.trim()].filter(Boolean).join(", ");
 	const telegram = user.telegramHandle.replace(/^@/, "");
+	const githubValue = user.githubUrl?.trim() ?? "";
+	const githubHref = githubValue
+		? /^https?:\/\//i.test(githubValue)
+			? githubValue
+			: `https://github.com/${githubValue.replace(/^@/, "")}`
+		: "";
 	const directory =
 		currentUser && !allUsers.some((item) => item.id === currentUser.id)
 			? [...allUsers, currentUser]
@@ -408,7 +415,7 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 								{role && <p className="profile-role">{role}</p>}
 								{location && (
 									<p className="profile-location">
-										<MapPin size={15} aria-hidden="true" />
+										<span aria-hidden="true">📍</span>
 										<span>{location}</span>
 									</p>
 								)}
@@ -423,19 +430,34 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 									</p>
 								)}
 							</div>
-							{telegram && (
+							{(telegram || githubHref) && (
 								<div className="profile-links">
-									<a
-										className="profile-link"
-										href={`https://t.me/${encodeURIComponent(telegram)}`}
-										target="_blank"
-										rel="noopener noreferrer"
-										aria-label={`Telegram: @${telegram}`}
-									>
-										<Send size={16} aria-hidden="true" />
-										Telegram
-										<ArrowUpRight size={14} aria-hidden="true" />
-									</a>
+									{telegram && (
+										<a
+											className="profile-link profile-link--telegram"
+											href={`https://t.me/${encodeURIComponent(telegram)}`}
+											target="_blank"
+											rel="noopener noreferrer"
+											aria-label={`Telegram: @${telegram}`}
+										>
+											<Send size={16} aria-hidden="true" />
+											Telegram
+											<ArrowUpRight size={14} aria-hidden="true" />
+										</a>
+									)}
+									{githubHref && (
+										<a
+											className="profile-link profile-link--github"
+											href={githubHref}
+											target="_blank"
+											rel="noopener noreferrer"
+											aria-label="GitHub"
+										>
+											<Github size={16} aria-hidden="true" />
+											GitHub
+											<ArrowUpRight size={14} aria-hidden="true" />
+										</a>
+									)}
 								</div>
 							)}
 						</div>

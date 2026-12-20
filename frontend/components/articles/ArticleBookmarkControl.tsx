@@ -56,7 +56,7 @@ export default function ArticleBookmarkControl({
 					setPending(false);
 				}
 			}}
-			className={`${appearance === "feed-card" ? "feed-post__metric feed-post__bookmark hover:bg-north-100" : `inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-1.5 text-sm tabular-nums transition-colors disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${saved ? "text-sky-700 hover:bg-sky-50" : "text-north-500 hover:bg-north-100 hover:text-north-800"}`} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600`}
+			className={`${appearance === "feed-card" ? "feed-post__metric feed-post__bookmark hover:bg-north-100" : `inline-flex min-h-9 min-w-9 items-center justify-center gap-1 rounded-lg px-1.5 text-sm tabular-nums transition-colors disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 ${saved ? "text-sky-700 hover:bg-sky-50" : "text-north-500 hover:bg-north-100 hover:text-north-800"}`} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600`}
 		>
 			<Bookmark
 				size={appearance === "feed-card" ? 18 : 19}

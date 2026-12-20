@@ -62,7 +62,7 @@ func (s *Store) GetUserByToken(token string) *models.User {
 
 func (s *Store) GetUsers() []*models.User {
 	ctx := context.Background()
-	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, joined_at::text FROM users ORDER BY joined_at DESC")
+	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, joined_at::text FROM users ORDER BY joined_at DESC")
 	if err != nil {
 		return []*models.User{}
 	}
@@ -83,7 +83,7 @@ func (s *Store) GetUsers() []*models.User {
 
 func (s *Store) GetUserByID(id string) *models.User {
 	ctx := context.Background()
-	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, joined_at::text FROM users WHERE id = $1", id)
+	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, joined_at::text FROM users WHERE id = $1", id)
 	if err != nil {
 		return nil
 	}
@@ -97,7 +97,7 @@ func (s *Store) GetUserByID(id string) *models.User {
 
 func (s *Store) GetUserByTelegramHandle(handle string) *models.User {
 	ctx := context.Background()
-	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, joined_at::text FROM users WHERE telegram_handle = $1", handle)
+	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, joined_at::text FROM users WHERE telegram_handle = $1", handle)
 	if err != nil {
 		return nil
 	}
@@ -111,7 +111,7 @@ func (s *Store) GetUserByTelegramHandle(handle string) *models.User {
 
 func (s *Store) GetUserByNickname(nickname string) *models.User {
 	ctx := context.Background()
-	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, joined_at::text FROM users WHERE LOWER(nickname) = LOWER($1)", nickname)
+	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, joined_at::text FROM users WHERE LOWER(nickname) = LOWER($1)", nickname)
 	if err != nil {
 		return nil
 	}
@@ -125,9 +125,18 @@ func (s *Store) GetUserByNickname(nickname string) *models.User {
 
 func (s *Store) SaveUser(user *models.User) error {
 	ctx := context.Background()
+	if user.ClubOffers == nil {
+		user.ClubOffers = []string{}
+	}
+	if user.Roles == nil {
+		user.Roles = []string{}
+	}
+	if user.Hobbies == nil {
+		user.Hobbies = []string{}
+	}
 	_, err := s.db.Pool.Exec(ctx,
-		`INSERT INTO users (id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, joined_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+		`INSERT INTO users (id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, joined_at)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
 		 ON CONFLICT (id) DO UPDATE SET
 		 telegram_handle = EXCLUDED.telegram_handle,
 		 nickname = EXCLUDED.nickname,
@@ -140,10 +149,13 @@ func (s *Store) SaveUser(user *models.User) error {
 		 occupation = EXCLUDED.occupation,
 		 company = EXCLUDED.company,
 		 about_club = EXCLUDED.about_club,
-		 club_offers = EXCLUDED.club_offers`,
+		 club_offers = EXCLUDED.club_offers,
+		 github_url = EXCLUDED.github_url,
+		 roles = EXCLUDED.roles,
+		 hobbies = EXCLUDED.hobbies`,
 		user.ID, user.TelegramHandle, user.Nickname, user.FullName, user.AvatarURL, user.BannerURL,
 		user.Country, user.City, user.Bio, user.Occupation, user.Company, user.AboutClub,
-		user.ClubOffers, user.JoinedAt)
+		user.ClubOffers, user.GithubURL, user.Roles, user.Hobbies, user.JoinedAt)
 	return err
 }
 
@@ -156,12 +168,21 @@ func (s *Store) CreateUser(input models.RegisterInput) *models.User {
 		avatarURL = "/mocks/avatar-placeholder.jpg"
 	}
 	bannerURL := "/mocks/cover-placeholder.jpg"
+	if input.ClubOffers == nil {
+		input.ClubOffers = []string{}
+	}
+	if input.Roles == nil {
+		input.Roles = []string{}
+	}
+	if input.Hobbies == nil {
+		input.Hobbies = []string{}
+	}
 	_, err := s.db.Pool.Exec(ctx,
-		`INSERT INTO users (id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, joined_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+		`INSERT INTO users (id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, joined_at)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
 		id, input.TelegramHandle, input.Nickname, input.FullName, avatarURL, bannerURL,
 		input.Country, input.City, input.Bio, input.Occupation, input.Company, input.AboutClub,
-		input.ClubOffers, now)
+		input.ClubOffers, input.GithubURL, input.Roles, input.Hobbies, now)
 	if err != nil {
 		return nil
 	}
@@ -179,19 +200,22 @@ func (s *Store) CreateUser(input models.RegisterInput) *models.User {
 		Company:        input.Company,
 		AboutClub:      input.AboutClub,
 		ClubOffers:     input.ClubOffers,
+		GithubURL:      input.GithubURL,
+		Roles:          input.Roles,
+		Hobbies:        input.Hobbies,
 		JoinedAt:       now,
 	}
 }
 
 func (s *Store) GetArticles() []*models.Article {
 	ctx := context.Background()
-	return queryArticles(ctx, s.db.Pool, "SELECT id, author_id, community_id, audience, title, preview, content, blocks, created_at::text, updated_at::text, views, comments_count FROM articles ORDER BY created_at DESC")
+	return queryArticles(ctx, s.db.Pool, "SELECT id, author_id, community_id, audience, tag, title, preview, content, blocks, created_at::text, updated_at::text, views, comments_count FROM articles ORDER BY created_at DESC")
 }
 
 func (s *Store) GetArticlesForPublicFeed(limit, offset int) ([]*models.Article, bool) {
 	ctx := context.Background()
 	articles := queryArticles(ctx, s.db.Pool,
-		`SELECT a.id, a.author_id, a.community_id, a.audience, a.title, a.preview, a.content, a.blocks, a.created_at::text, a.updated_at::text, a.views, a.comments_count
+		`SELECT a.id, a.author_id, a.community_id, a.audience, a.tag, a.title, a.preview, a.content, a.blocks, a.created_at::text, a.updated_at::text, a.views, a.comments_count
 		 FROM articles a
 		 WHERE a.audience != 'community_only'
 		 ORDER BY a.created_at DESC, a.id DESC
@@ -233,7 +257,7 @@ func (s *Store) CanViewArticle(userID string, article *models.Article) bool {
 func (s *Store) GetArticleByID(id string) *models.Article {
 	ctx := context.Background()
 	articles := queryArticles(ctx, s.db.Pool,
-		`SELECT id, author_id, community_id, audience, title, preview, content, blocks, created_at::text, updated_at::text, views, comments_count
+		`SELECT id, author_id, community_id, audience, tag, title, preview, content, blocks, created_at::text, updated_at::text, views, comments_count
 		 FROM articles WHERE id = $1`, id)
 	if len(articles) == 0 {
 		return nil
@@ -247,7 +271,7 @@ func (s *Store) SaveArticle(article *models.Article) {
 	models.NormalizeArticle(article)
 
 	_, err := s.db.Pool.Exec(ctx,
-		`INSERT INTO articles (id, author_id, community_id, audience, title, preview, content, blocks, created_at, updated_at, views, comments_count)
+		`INSERT INTO articles (id, author_id, community_id, audience, tag, title, preview, content, blocks, created_at, updated_at, views, comments_count)
 		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
 		 ON CONFLICT (id) DO UPDATE SET
 		 community_id = EXCLUDED.community_id,
@@ -259,7 +283,7 @@ func (s *Store) SaveArticle(article *models.Article) {
 		 updated_at = EXCLUDED.updated_at,
 		 views = EXCLUDED.views,
 		 comments_count = EXCLUDED.comments_count`,
-		article.ID, article.AuthorID, article.CommunityID, article.Audience,
+		article.ID, article.AuthorID, article.CommunityID, article.Audience, article.Tag,
 		article.Title, article.Preview, article.Content, blocksJSON,
 		article.CreatedAt, article.UpdatedAt,
 		article.Views, article.CommentsCount)
@@ -284,6 +308,7 @@ func (s *Store) CreateArticle(input models.CreateArticleInput, authorID string) 
 	if article.Audience == "" {
 		article.Audience = "public"
 	}
+	article.Tag = input.Tag
 	if article.Audience == "community_only" && (article.CommunityID == nil || *article.CommunityID == "") {
 		article.Audience = "public"
 	}
@@ -293,7 +318,7 @@ func (s *Store) CreateArticle(input models.CreateArticleInput, authorID string) 
 
 	blocksJSON, _ := json.Marshal(input.Blocks)
 	_, err := s.db.Pool.Exec(ctx,
-		`INSERT INTO articles (id, author_id, community_id, audience, title, preview, content, blocks, created_at, views, comments_count)
+		`INSERT INTO articles (id, author_id, community_id, audience, tag, title, preview, content, blocks, created_at, views, comments_count)
 		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 0, 0)`,
 		article.ID, authorID, article.CommunityID, article.Audience,
 		article.Title, article.Preview, article.Content, blocksJSON,
@@ -320,6 +345,9 @@ func (s *Store) UpdateArticle(id string, input models.UpdateArticleInput) *model
 	if input.Audience != nil {
 		existing.Audience = *input.Audience
 	}
+	if input.Tag != nil {
+		existing.Tag = *input.Tag
+	}
 	if input.Blocks != nil {
 		existing.Blocks = *input.Blocks
 		existing.Content = generateContentFromBlocks(*input.Blocks)
@@ -329,9 +357,9 @@ func (s *Store) UpdateArticle(id string, input models.UpdateArticleInput) *model
 
 	blocksJSON, _ := json.Marshal(existing.Blocks)
 	_, err := s.db.Pool.Exec(ctx,
-		`UPDATE articles SET title = $1, preview = $2, audience = $3, content = $4, blocks = $5, updated_at = $6
-		 WHERE id = $7`,
-		existing.Title, existing.Preview, existing.Audience, existing.Content,
+		`UPDATE articles SET title = $1, preview = $2, audience = $3, tag = $4, content = $5, blocks = $6, updated_at = $7
+		 WHERE id = $8`,
+		existing.Title, existing.Preview, existing.Audience, existing.Tag, existing.Content,
 		blocksJSON, now, id)
 	if err != nil {
 		return nil
@@ -353,7 +381,7 @@ func (s *Store) GetArticlesByCommunityID(communityID, viewerID string, limit, of
 			(community.CreatorID == viewerID || contains(community.AdminIDs, viewerID) || contains(community.MemberIDs, viewerID))
 	}
 	articles := queryArticles(ctx, s.db.Pool,
-		`SELECT id, author_id, community_id, audience, title, preview, content, blocks, created_at::text, updated_at::text, views, comments_count
+		`SELECT id, author_id, community_id, audience, tag, title, preview, content, blocks, created_at::text, updated_at::text, views, comments_count
 		 FROM articles
 		 WHERE community_id = $1
 		   AND (audience != 'community_only' OR $2 OR author_id = $3)
@@ -365,7 +393,7 @@ func (s *Store) GetArticlesByCommunityID(communityID, viewerID string, limit, of
 func (s *Store) GetArticlesForProfile(authorID, viewerID string, limit, offset int) ([]*models.Article, bool) {
 	ctx := context.Background()
 	articles := queryArticles(ctx, s.db.Pool,
-		`SELECT a.id, a.author_id, a.community_id, a.audience, a.title, a.preview, a.content, a.blocks, a.created_at::text, a.updated_at::text, a.views, a.comments_count
+		`SELECT a.id, a.author_id, a.community_id, a.audience, a.tag, a.title, a.preview, a.content, a.blocks, a.created_at::text, a.updated_at::text, a.views, a.comments_count
 		 FROM articles a
 		 LEFT JOIN communities c ON c.id = a.community_id
 		 WHERE a.author_id = $1
@@ -408,8 +436,8 @@ func (s *Store) CanEditArticle(userID string, article *models.Article) bool {
 func (s *Store) AddComment(articleID string, comment *models.Comment) *models.Article {
 	ctx := context.Background()
 	_, err := s.db.Pool.Exec(ctx,
-		`INSERT INTO comments (id, article_id, author_id, text, created_at) VALUES ($1, $2, $3, $4, $5)`,
-		comment.ID, articleID, comment.AuthorID, comment.Text, comment.CreatedAt)
+		`INSERT INTO comments (id, article_id, author_id, text, created_at, parent_id) VALUES ($1, $2, $3, $4, $5, $6)`,
+		comment.ID, articleID, comment.AuthorID, comment.Text, comment.CreatedAt, comment.ParentID)
 	if err != nil {
 		return nil
 	}
@@ -670,7 +698,7 @@ func (s *Store) GetFollowing(followerID string) []string {
 func (s *Store) GetAuthorsLeaderboard() []models.LeaderboardEntry {
 	ctx := context.Background()
 	rows, err := s.db.Pool.Query(ctx,
-		`SELECT u.id, u.telegram_handle, u.nickname, u.full_name, u.avatar_url, u.banner_url, u.country, u.city, u.bio, u.occupation, u.company, u.about_club, u.club_offers, u.joined_at,
+		`SELECT u.id, u.telegram_handle, u.nickname, u.full_name, u.avatar_url, u.banner_url, u.country, u.city, u.bio, u.occupation, u.company, u.about_club, u.club_offers, u.github_url, u.roles, u.hobbies, u.joined_at,
 		        COUNT(a.id) AS article_count
 		 FROM users u
 		 LEFT JOIN articles a ON a.author_id = u.id
@@ -687,7 +715,7 @@ func (s *Store) GetAuthorsLeaderboard() []models.LeaderboardEntry {
 		var count int
 		rows.Scan(&u.ID, &u.TelegramHandle, &u.Nickname, &u.FullName, &u.AvatarURL, &u.BannerURL,
 			&u.Country, &u.City, &u.Bio, &u.Occupation, &u.Company, &u.AboutClub, &u.ClubOffers,
-			&u.JoinedAt, &count)
+			&u.GithubURL, &u.Roles, &u.Hobbies, &u.JoinedAt, &count)
 		entries = append(entries, models.LeaderboardEntry{User: u, ArticleCount: count})
 	}
 	return entries
@@ -697,9 +725,9 @@ func (s *Store) Seed(ctx context.Context) error {
 	for i := range initialUsers {
 		u := initialUsers[i]
 		_, err := s.db.Pool.Exec(ctx,
-			`INSERT INTO users (id, telegram_handle, full_name, avatar_url, banner_url, bio, joined_at)
-			 VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (id) DO NOTHING`,
-			u.ID, u.TelegramHandle, u.FullName, u.AvatarURL, u.BannerURL, u.Bio, u.JoinedAt)
+			`INSERT INTO users (id, telegram_handle, full_name, avatar_url, banner_url, bio, github_url, roles, hobbies, joined_at)
+			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (id) DO NOTHING`,
+			u.ID, u.TelegramHandle, u.FullName, u.AvatarURL, u.BannerURL, u.Bio, u.GithubURL, u.Roles, u.Hobbies, u.JoinedAt)
 		if err != nil {
 			return err
 		}
@@ -720,7 +748,7 @@ func (s *Store) Seed(ctx context.Context) error {
 		models.NormalizeArticle(&a)
 		blocksJSON, _ := json.Marshal(a.Blocks)
 		_, err := s.db.Pool.Exec(ctx,
-			`INSERT INTO articles (id, author_id, community_id, audience, title, preview, content, blocks, created_at, views, comments_count)
+			`INSERT INTO articles (id, author_id, community_id, audience, tag, title, preview, content, blocks, created_at, views, comments_count)
 			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) ON CONFLICT (id) DO NOTHING`,
 			a.ID, a.AuthorID, a.CommunityID, a.Audience, a.Title, a.Preview, a.Content, blocksJSON, a.CreatedAt, a.Views, a.CommentsCount)
 		if err != nil {
@@ -752,7 +780,7 @@ func scanUser(row pgx.Row) *models.User {
 	var u models.User
 	err := row.Scan(&u.ID, &u.TelegramHandle, &u.Nickname, &u.FullName, &u.AvatarURL, &u.BannerURL,
 		&u.Country, &u.City, &u.Bio, &u.Occupation, &u.Company, &u.AboutClub, &u.ClubOffers,
-		&u.JoinedAt)
+		&u.GithubURL, &u.Roles, &u.Hobbies, &u.JoinedAt)
 	if err != nil {
 		return nil
 	}
@@ -786,7 +814,7 @@ func scanArticle(row pgx.Row) *models.Article {
 	var blocksJSON []byte
 	var communityID *string
 
-	err := row.Scan(&a.ID, &a.AuthorID, &communityID, &a.Audience, &a.Title, &a.Preview,
+	err := row.Scan(&a.ID, &a.AuthorID, &communityID, &a.Audience, &a.Tag, &a.Title, &a.Preview,
 		&a.Content, &blocksJSON, &a.CreatedAt, &a.UpdatedAt, &a.Views, &a.CommentsCount)
 	if err != nil {
 		return nil
@@ -824,7 +852,12 @@ func loadReactions(ctx context.Context, pool *pgxpool.Pool, a *models.Article) {
 }
 
 func loadComments(ctx context.Context, pool *pgxpool.Pool, a *models.Article) {
-	rows, err := pool.Query(ctx, "SELECT id, author_id, text, created_at::text FROM comments WHERE article_id = $1 ORDER BY created_at ASC", a.ID)
+	rows, err := pool.Query(ctx,
+		`SELECT c.id, c.author_id, c.text, c.created_at::text, c.parent_id,
+		        (SELECT COUNT(*)::int FROM comment_votes v WHERE v.comment_id = c.id) AS votes_count
+		 FROM comments c
+		 WHERE c.article_id = $1
+		 ORDER BY votes_count DESC, c.created_at ASC`, a.ID)
 	if err != nil {
 		a.Comments = []models.Comment{}
 		return
@@ -834,7 +867,7 @@ func loadComments(ctx context.Context, pool *pgxpool.Pool, a *models.Article) {
 	var comments []models.Comment
 	for rows.Next() {
 		var c models.Comment
-		rows.Scan(&c.ID, &c.AuthorID, &c.Text, &c.CreatedAt)
+		rows.Scan(&c.ID, &c.AuthorID, &c.Text, &c.CreatedAt, &c.ParentID, &c.VotesCount)
 		comments = append(comments, c)
 	}
 	if comments == nil {

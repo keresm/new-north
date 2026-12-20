@@ -1,6 +1,6 @@
 import type { Article, Community, LeaderboardEntry, RegisterInput, User } from "../types";
 
-const STORAGE_PREFIX = "new-north:mock:v6:";
+const STORAGE_PREFIX = "new-north:mock:v9:";
 const SESSION_KEY = `${STORAGE_PREFIX}session`;
 
 const USER_FIELDS: readonly (keyof User)[] = [
@@ -17,6 +17,9 @@ const USER_FIELDS: readonly (keyof User)[] = [
 	"company",
 	"aboutClub",
 	"clubOffers",
+	"githubUrl",
+	"roles",
+	"hobbies",
 	"joinedAt",
 ];
 const ARTICLE_FIELDS: readonly (keyof Article)[] = [
@@ -24,6 +27,7 @@ const ARTICLE_FIELDS: readonly (keyof Article)[] = [
 	"authorId",
 	"communityId",
 	"audience",
+	"tag",
 	"title",
 	"preview",
 	"content",
@@ -83,6 +87,9 @@ const seedUsers: User[] = [
 		occupation: "Основатель продукта",
 		company: "New-North",
 		clubOffers: ["Открыт к общению", "Готов помочь советом", "Готов выпить кофе"],
+		githubUrl: "https://github.com/ayaan-north",
+		roles: ["Основатель", "Люблю кофе", "Северянин"],
+		hobbies: ["Походы", "Шахматы", "Музыка"],
 		joinedAt: "2025-01-01T00:00:00Z",
 	},
 	{
@@ -97,6 +104,9 @@ const seedUsers: User[] = [
 		occupation: "Frontend-разработчик",
 		company: "Северная студия",
 		clubOffers: ["Открыт к общению", "Хочу дружить", "Могу показать офис"],
+		githubUrl: "https://github.com/lena-dev",
+		roles: ["Разработчик", "Люблю кофе"],
+		hobbies: ["Походы", "Книги"],
 		joinedAt: "2025-01-02T00:00:00Z",
 	},
 	{
@@ -110,7 +120,10 @@ const seedUsers: User[] = [
 		bio: "Продуктовый дизайнер. Исследую локальные сообщества и понятные цифровые сервисы.",
 		occupation: "Продуктовый дизайнер",
 		company: "Freelance",
-		clubOffers: ["Готов помочь советом", "Готов выпить кофе"],
+		clubOffers: ["Готов помочь советом", "Готов выпить кофе", "Могу менторить"],
+		githubUrl: "https://github.com/sardaana-design",
+		roles: ["Дизайнер", "Северянин"],
+		hobbies: ["Музыка", "Фотография", "Путешествия"],
 		joinedAt: "2025-01-06T00:00:00Z",
 	},
 ];
@@ -192,6 +205,15 @@ const seedArticles: Article[] = [
 				authorId: "u2",
 				text: "Рада быть частью этого сообщества!",
 				createdAt: "2025-01-03T00:00:01Z",
+				voterIds: ["u1", "u3"],
+			},
+			{
+				id: "comment-2",
+				authorId: "u3",
+				text: "Очень близко к тому, зачем я сюда пришла. Спасибо за честный текст!",
+				createdAt: "2025-01-03T00:05:00Z",
+				parentId: "comment-1",
+				voterIds: ["u1"],
 			},
 		],
 		reactions: [
@@ -527,6 +549,7 @@ const seedArticles: Article[] = [
 				authorId: "u3",
 				text: "Одно поле — то, что нужно!",
 				createdAt: minutesAgo(5),
+				voterIds: ["u1"],
 			},
 		],
 		reactions: [
@@ -595,6 +618,7 @@ const seedArticles: Article[] = [
 		authorId: "u2",
 		communityId: "c2",
 		audience: "public",
+		tag: "looking",
 		title: "",
 		preview: "Ищу напарника на небольшой pet-проект: React + Go...",
 		content: "See blocks",
@@ -614,6 +638,7 @@ const seedArticles: Article[] = [
 		id: "a21",
 		authorId: "u3",
 		audience: "public",
+		tag: "question",
 		title: "",
 		preview: "Дизайнерский вопрос: какой шрифт ставите в личных проектах?",
 		content: "See blocks",
@@ -658,10 +683,20 @@ const normalizeHandle = (handle: string) => handle.trim().replace(/^@/, "").toLo
 const bookmarks = () => read<Record<string, string[]>>("bookmarks", {});
 function withBookmarks(article: Article): Article {
 	const savedBy = bookmarks()[article.id] ?? [];
+	const viewerId = getSessionUser()?.id ?? "";
+	const comments = (article.comments ?? []).map((comment) => {
+		const voterIds = comment.voterIds ?? [];
+		return {
+			...comment,
+			votesCount: voterIds.length,
+			voted: !!viewerId && voterIds.includes(viewerId),
+		};
+	});
 	return clone({
 		...publicFields(article, ARTICLE_FIELDS),
+		comments,
 		bookmarksCount: savedBy.length,
-		bookmarked: savedBy.includes(getSessionUser()?.id ?? ""),
+		bookmarked: savedBy.includes(viewerId),
 	});
 }
 const byNewest = (a: Article, b: Article) =>
@@ -750,6 +785,9 @@ export const mockApi = {
 			company: input.company,
 			aboutClub: input.aboutClub,
 			clubOffers: input.clubOffers,
+			githubUrl: input.githubUrl ?? "",
+			roles: input.roles ?? [],
+			hobbies: input.hobbies ?? [],
 			joinedAt: new Date().toISOString(),
 		};
 		write("users", [...allUsers, user]);
@@ -911,22 +949,53 @@ export const mockApi = {
 			articles().filter((article) => article.id !== id),
 		);
 	},
-	addComment: async (articleId: string, text: string) => {
+	addComment: async (articleId: string, text: string, parentId?: string) => {
 		const currentUser = requireSession();
 		const allArticles = articles();
 		const index = allArticles.findIndex((article) => article.id === articleId);
 		if (index < 0) throw new Error("Статья не найдена");
 		if (!canViewArticle(allArticles[index], currentUser.id)) throw new Error("community_only");
+		const existingComments = allArticles[index].comments ?? [];
+		if (parentId && !existingComments.some((comment) => comment.id === parentId)) {
+			throw new Error("Родительский комментарий не найден");
+		}
 		const comments = [
-			...(allArticles[index].comments ?? []),
+			...existingComments,
 			{
 				id: `comment-${Date.now()}`,
 				authorId: currentUser.id,
 				text,
 				createdAt: new Date().toISOString(),
+				...(parentId ? { parentId } : {}),
 			},
 		];
 		allArticles[index] = { ...allArticles[index], comments, commentsCount: comments.length };
+		write("articles", allArticles);
+		return withBookmarks(allArticles[index]);
+	},
+	toggleCommentVote: async (articleId: string, commentId: string) => {
+		const currentUser = requireSession();
+		const allArticles = articles();
+		const index = allArticles.findIndex((article) => article.id === articleId);
+		if (index < 0) throw new Error("Статья не найдена");
+		if (!canViewArticle(allArticles[index], currentUser.id)) throw new Error("community_only");
+		const comments = allArticles[index].comments ?? [];
+		const commentIndex = comments.findIndex((comment) => comment.id === commentId);
+		if (commentIndex < 0) throw new Error("Комментарий не найден");
+		const comment = comments[commentIndex];
+		const voterIds = comment.voterIds ?? [];
+		const voted = voterIds.includes(currentUser.id);
+		const nextComments = comments.map((item, i) =>
+			i === commentIndex
+				? {
+						...item,
+						voterIds: voted
+							? voterIds.filter((id) => id !== currentUser.id)
+							: [...voterIds, currentUser.id],
+					}
+				: item,
+		);
+		allArticles[index] = { ...allArticles[index], comments: nextComments };
 		write("articles", allArticles);
 		return withBookmarks(allArticles[index]);
 	},

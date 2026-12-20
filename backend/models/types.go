@@ -16,14 +16,20 @@ type User struct {
 	Company        string   `json:"company"`
 	AboutClub      string   `json:"aboutClub"`
 	ClubOffers     []string `json:"clubOffers"`
+	GithubURL      string   `json:"githubUrl"`
+	Roles          []string `json:"roles"`
+	Hobbies        []string `json:"hobbies"`
 	JoinedAt       string   `json:"joinedAt"`
 }
 
 type Comment struct {
-	ID        string `json:"id"`
-	AuthorID  string `json:"authorId"`
-	Text      string `json:"text"`
-	CreatedAt string `json:"createdAt"`
+	ID         string  `json:"id"`
+	AuthorID   string  `json:"authorId"`
+	Text       string  `json:"text"`
+	CreatedAt  string  `json:"createdAt"`
+	ParentID   *string `json:"parentId,omitempty"`
+	VotesCount int     `json:"votesCount"`
+	Voted      bool    `json:"voted"`
 }
 
 type ArticleReaction struct {
@@ -42,6 +48,7 @@ type Article struct {
 	AuthorID       string            `json:"authorId"`
 	CommunityID    *string           `json:"communityId,omitempty"`
 	Audience       string            `json:"audience,omitempty"`
+	Tag            string            `json:"tag,omitempty"`
 	Title          string            `json:"title"`
 	Preview        string            `json:"preview"`
 	Content        string            `json:"content"`
@@ -110,6 +117,9 @@ type RegisterInput struct {
 	Company        string   `json:"company"`
 	AboutClub      string   `json:"aboutClub"`
 	ClubOffers     []string `json:"clubOffers"`
+	GithubURL      string   `json:"githubUrl"`
+	Roles          []string `json:"roles"`
+	Hobbies        []string `json:"hobbies"`
 }
 
 type CreateCommunityInput struct {
@@ -121,6 +131,7 @@ type CreateCommunityInput struct {
 type CreateArticleInput struct {
 	CommunityID *string        `json:"communityId,omitempty"`
 	Audience    string         `json:"audience,omitempty"`
+	Tag         string         `json:"tag,omitempty"`
 	Title       string         `json:"title"`
 	Preview     string         `json:"preview"`
 	Blocks      []ArticleBlock `json:"blocks,omitempty"`
@@ -130,6 +141,7 @@ type UpdateArticleInput struct {
 	Title    *string         `json:"title,omitempty"`
 	Preview  *string         `json:"preview,omitempty"`
 	Audience *string         `json:"audience,omitempty"`
+	Tag      *string         `json:"tag,omitempty"`
 	Blocks   *[]ArticleBlock `json:"blocks,omitempty"`
 }
 
@@ -143,6 +155,9 @@ type UpdateProfileInput struct {
 	Company        *string   `json:"company,omitempty"`
 	AboutClub      *string   `json:"aboutClub,omitempty"`
 	ClubOffers     *[]string `json:"clubOffers,omitempty"`
+	GithubURL      *string   `json:"githubUrl,omitempty"`
+	Roles          *[]string `json:"roles,omitempty"`
+	Hobbies        *[]string `json:"hobbies,omitempty"`
 	AvatarURL      *string   `json:"avatarUrl,omitempty"`
 	BannerURL      *string   `json:"bannerUrl,omitempty"`
 	TelegramHandle *string   `json:"telegramHandle,omitempty"`
@@ -153,7 +168,8 @@ type ToggleReactionInput struct {
 }
 
 type AddCommentInput struct {
-	Text string `json:"text"`
+	Text     string  `json:"text"`
+	ParentID *string `json:"parentId,omitempty"`
 }
 
 func NewID() string {

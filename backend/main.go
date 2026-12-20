@@ -106,6 +106,7 @@ func main() {
 	r.With(authMiddleware).Put("/api/articles/{id}", articleH.UpdateArticle)
 	r.With(authMiddleware).Delete("/api/articles/{id}", articleH.DeleteArticle)
 	r.With(authMiddleware).Post("/api/articles/{id}/comments", articleH.AddComment)
+	r.With(authMiddleware).Post("/api/articles/{id}/comments/{commentId}/vote", articleH.ToggleCommentVote)
 	r.With(authMiddleware).Post("/api/articles/{id}/reactions", articleH.ToggleReaction)
 	r.With(authMiddleware).Put("/api/articles/{id}/bookmark", articleH.SetBookmark)
 	r.With(authMiddleware).Delete("/api/articles/{id}/bookmark", articleH.SetBookmark)

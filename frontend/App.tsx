@@ -97,14 +97,7 @@ export default function App() {
 								</GuestOnly>
 							}
 						/>
-						<Route
-							path="/article/:id"
-							element={
-								<ProtectedRoute user={user}>
-									<ArticleView currentUser={user} />
-								</ProtectedRoute>
-							}
-						/>
+						<Route path="/article/:id" element={<ArticleView currentUser={user} />} />
 						<Route
 							path="/profile/:id"
 							element={
