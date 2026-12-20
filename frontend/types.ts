@@ -15,6 +15,7 @@ export interface User {
 	githubUrl?: string;
 	roles?: string[];
 	hobbies?: string[];
+	links?: string[];
 	joinedAt: string;
 }
 
@@ -114,6 +115,7 @@ export interface RegisterInput {
 	nickname: string;
 	fullName: string;
 	avatarUrl: string;
+	bannerUrl?: string;
 	country: string;
 	city: string;
 	bio: string;
@@ -124,6 +126,7 @@ export interface RegisterInput {
 	githubUrl?: string;
 	roles?: string[];
 	hobbies?: string[];
+	links?: string[];
 }
 
 export interface LeaderboardEntry {

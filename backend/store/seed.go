@@ -21,6 +21,7 @@ var initialUsers = []models.User{
 		GithubURL:      "https://github.com/ayaan-north",
 		Roles:          []string{"Основатель", "Люблю кофе", "Северянин"},
 		Hobbies:        []string{"Походы", "Шахматы", "Музыка"},
+		Links:          []string{"https://new-north.ru"},
 		JoinedAt:       "2025-01-01T00:00:00Z",
 	},
 	{
@@ -33,6 +34,7 @@ var initialUsers = []models.User{
 		GithubURL:      "https://github.com/lena-dev",
 		Roles:          []string{"Разработчик", "Люблю кофе"},
 		Hobbies:        []string{"Походы", "Книги"},
+		Links:          []string{"https://github.com/lena-dev"},
 		JoinedAt:       "2025-01-02T00:00:00Z",
 	},
 }

@@ -1,6 +1,6 @@
 import type { Article, Community, LeaderboardEntry, RegisterInput, User } from "../types";
 
-const STORAGE_PREFIX = "new-north:mock:v9:";
+const STORAGE_PREFIX = "new-north:mock:v10:";
 const SESSION_KEY = `${STORAGE_PREFIX}session`;
 
 const USER_FIELDS: readonly (keyof User)[] = [
@@ -20,6 +20,7 @@ const USER_FIELDS: readonly (keyof User)[] = [
 	"githubUrl",
 	"roles",
 	"hobbies",
+	"links",
 	"joinedAt",
 ];
 const ARTICLE_FIELDS: readonly (keyof Article)[] = [
@@ -90,6 +91,7 @@ const seedUsers: User[] = [
 		githubUrl: "https://github.com/ayaan-north",
 		roles: ["Основатель", "Люблю кофе", "Северянин"],
 		hobbies: ["Походы", "Шахматы", "Музыка"],
+		links: ["https://new-north.ru"],
 		joinedAt: "2025-01-01T00:00:00Z",
 	},
 	{
@@ -107,6 +109,7 @@ const seedUsers: User[] = [
 		githubUrl: "https://github.com/lena-dev",
 		roles: ["Разработчик", "Люблю кофе"],
 		hobbies: ["Походы", "Книги"],
+		links: ["https://github.com/lena-dev"],
 		joinedAt: "2025-01-02T00:00:00Z",
 	},
 	{
@@ -124,6 +127,7 @@ const seedUsers: User[] = [
 		githubUrl: "https://github.com/sardaana-design",
 		roles: ["Дизайнер", "Северянин"],
 		hobbies: ["Музыка", "Фотография", "Путешествия"],
+		links: ["https://sardaana.design"],
 		joinedAt: "2025-01-06T00:00:00Z",
 	},
 ];
@@ -777,7 +781,7 @@ export const mockApi = {
 			nickname: input.nickname,
 			fullName: input.fullName,
 			avatarUrl: input.avatarUrl || "/mocks/avatar-placeholder.jpg",
-			bannerUrl: "/mocks/cover-placeholder.jpg",
+			bannerUrl: input.bannerUrl || "/mocks/cover-placeholder.jpg",
 			country: input.country,
 			city: input.city,
 			bio: input.bio,
@@ -788,6 +792,7 @@ export const mockApi = {
 			githubUrl: input.githubUrl ?? "",
 			roles: input.roles ?? [],
 			hobbies: input.hobbies ?? [],
+			links: input.links ?? [],
 			joinedAt: new Date().toISOString(),
 		};
 		write("users", [...allUsers, user]);

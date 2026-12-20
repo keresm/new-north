@@ -1,44 +1,59 @@
 .reaction-chip {
 	display: inline-flex;
 	align-items: center;
-	gap: 6px;
+	justify-content: center;
 	min-height: 44px;
-	padding: 0 12px;
+	min-width: 44px;
+	padding: 0;
 	border: 0;
 	border-radius: 999px;
-	background: #edf3fb;
+	background: transparent;
 	color: #2b7ccc;
+	font: inherit;
 	font-size: 14px;
-	font-weight: 500;
+	font-weight: 400;
 	font-variant-numeric: tabular-nums;
-	transition: background-color 150ms ease;
-}
-.reaction-chip:hover:not(:disabled) {
-	background: #e3effd;
 }
 .reaction-chip:disabled {
 	cursor: default;
-}
-.reaction-chip[aria-pressed="true"] {
-	background: #e2eeff;
-	color: #1d7bf5;
 }
 .reaction-chip:focus-visible {
 	outline: 3px solid #2b50e6;
 	outline-offset: 2px;
 }
+.reaction-chip__pill {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	height: 32px;
+	padding: 0 10px;
+	border-radius: 999px;
+	background: #edf3fb;
+	color: #2b7ccc;
+	transition: background-color 150ms ease;
+}
+.reaction-chip:hover:not(:disabled) .reaction-chip__pill {
+	background: #e3effd;
+}
+.reaction-chip[aria-pressed="true"] .reaction-chip__pill {
+	background: #e2eeff;
+	color: #1d7bf5;
+}
 .reaction-chip__emoji {
-	font-size: 16px;
+	font-size: 17px;
 	line-height: 1;
 }
 .reaction-chip--add {
-	justify-content: center;
 	width: 44px;
+}
+.reaction-chip__pill--add {
+	width: 32px;
 	padding: 0;
 	background: #f2f4f8;
 	color: #55617a;
 }
-.reaction-chip--add:hover:not(:disabled) {
+.reaction-chip--add:hover:not(:disabled) .reaction-chip__pill {
 	background: #e7ebf2;
 }
 .reaction-backdrop {

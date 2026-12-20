@@ -174,15 +174,15 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 6px;
-	height: 36px;
-	padding: 0 13px;
+	gap: 5px;
+	height: 32px;
+	padding: 0 10px;
 	border: 0;
 	border-radius: 999px;
 	background: #edf3fb;
 	color: #2b7ccc;
 	font-size: 14px;
-	font-weight: 500;
+	font-weight: 400;
 	font-variant-numeric: tabular-nums;
 	transition: background-color 150ms ease;
 }
@@ -194,7 +194,7 @@
 	background: #e3effd;
 }
 .feed-post__reaction-pill--add {
-	width: 36px;
+	width: 32px;
 	padding: 0;
 	background: #f2f4f8;
 	color: #55617a;
@@ -203,7 +203,7 @@
 	background: #e7ebf2;
 }
 .feed-post__emoji {
-	font-size: 16px;
+	font-size: 17px;
 	line-height: 1;
 }
 .feed-post__bookmark {

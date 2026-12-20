@@ -45,6 +45,7 @@ export default function ProfileEditor({
 		roles: [...(user.roles ?? [])],
 		hobbies: [...(user.hobbies ?? [])],
 	});
+	const [linksText, setLinksText] = useState((user.links ?? []).join("\n"));
 	const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 	const formRef = useRef<HTMLFormElement>(null);
 	const errorRef = useRef<HTMLParagraphElement>(null);
@@ -75,6 +76,10 @@ export default function ProfileEditor({
 			company: values.company.trim(),
 			aboutClub: values.aboutClub.trim(),
 			githubUrl: values.githubUrl.trim(),
+			links: linksText
+				.split(/\r?\n/)
+				.map((link) => link.trim())
+				.filter(Boolean),
 		};
 		const errors: FieldErrors = {};
 		if (!cleaned.fullName) errors.fullName = "Укажите имя и фамилию";
@@ -193,6 +198,19 @@ export default function ProfileEditor({
 					<p className="mt-1 text-right text-xs tabular-nums text-north-500">
 						{values.bio.length}/500
 					</p>
+					<div className="mt-5">
+						<label htmlFor="edit-links" className="mb-2 block text-sm font-medium text-north-600">
+							Ссылки
+						</label>
+						<textarea
+							id="edit-links"
+							value={linksText}
+							onChange={(e) => setLinksText(e.target.value)}
+							rows={3}
+							className="w-full resize-y rounded-lg border border-north-200 p-3 focus:outline-none focus:ring-2 focus:ring-north-400"
+							placeholder="https://example.com — по одной ссылке в строке"
+						/>
+					</div>
 					<div className="mt-5">
 						<p className="mb-2 text-sm font-medium text-north-600">Я</p>
 						<div className="flex flex-wrap gap-2">

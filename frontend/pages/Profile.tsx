@@ -1,4 +1,4 @@
-import { ArrowUpRight, Github, Loader2, Save, Send, Upload, X } from "lucide-react";
+import { ArrowUpRight, Github, Link2, Loader2, Save, Send, Upload, X } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
@@ -256,6 +256,10 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 			? githubValue
 			: `https://github.com/${githubValue.replace(/^@/, "")}`
 		: "";
+	const profileLinks = (user.links ?? [])
+		.map((link) => link.trim())
+		.filter(Boolean)
+		.map((link) => (/^https?:\/\//i.test(link) ? link : `https://${link}`));
 	const directory =
 		currentUser && !allUsers.some((item) => item.id === currentUser.id)
 			? [...allUsers, currentUser]
@@ -430,7 +434,7 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 									</p>
 								)}
 							</div>
-							{(telegram || githubHref) && (
+							{(telegram || githubHref || profileLinks.length > 0) && (
 								<div className="profile-links">
 									{telegram && (
 										<a
@@ -458,6 +462,28 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 											<ArrowUpRight size={14} aria-hidden="true" />
 										</a>
 									)}
+									{profileLinks.map((href) => {
+										let label = href;
+										try {
+											label = new URL(href).hostname.replace(/^www\./, "");
+										} catch {
+											// оставляем исходный текст ссылки, если адрес не разобрался
+										}
+										return (
+											<a
+												key={href}
+												className="profile-link profile-link--web"
+												href={href}
+												target="_blank"
+												rel="noopener noreferrer"
+												aria-label={label}
+											>
+												<Link2 size={16} aria-hidden="true" />
+												{label}
+												<ArrowUpRight size={14} aria-hidden="true" />
+											</a>
+										);
+									})}
 								</div>
 							)}
 						</div>

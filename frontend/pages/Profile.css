@@ -350,25 +350,10 @@
 .profile-communities {
 	display: flex;
 	flex-wrap: wrap;
+	gap: 6px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
-}
-.profile-communities a {
-	color: #3c4a63;
-	font-size: 15px;
-	font-weight: 400;
-	text-decoration: none;
-}
-.profile-communities a:hover {
-	color: #2b50e6;
-	text-decoration: underline;
-	text-underline-offset: 3px;
-}
-.profile-communities li:not(:last-child)::after {
-	margin: 0 8px;
-	color: #c5cad6;
-	content: "·";
 }
 .profile-editor {
 	margin-top: 16px;

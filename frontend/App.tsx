@@ -1,10 +1,11 @@
 import { Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
 import {
 	Navigate,
 	Route,
 	BrowserRouter as Router,
 	Routes,
+	useLocation,
 	useSearchParams,
 } from "react-router-dom";
 import { useToast } from "./components/ui/ToastProvider";
@@ -48,6 +49,108 @@ function WriteRoute({ user }: { user: UserType | null }) {
 	return <Editor currentUser={user} />;
 }
 
+function AppShell({
+	user,
+	setUser,
+	onLogout,
+}: {
+	user: UserType | null;
+	setUser: Dispatch<SetStateAction<UserType | null>>;
+	onLogout: () => void;
+}) {
+	const location = useLocation();
+	const showFooter = user !== null || location.pathname !== "/";
+	return (
+		<div className="min-h-screen bg-north-50 font-sans text-north-800 flex flex-col">
+			<Header user={user} onLogout={onLogout} />
+			<div className="flex-1">
+				<Routes>
+					<Route path="/" element={user ? <Feed currentUser={user} /> : <Landing />} />
+					<Route
+						path="/register"
+						element={
+							<GuestOnly user={user}>
+								<Register onLogin={setUser} />
+							</GuestOnly>
+						}
+					/>
+					<Route
+						path="/login"
+						element={
+							<GuestOnly user={user}>
+								<Login onLogin={setUser} />
+							</GuestOnly>
+						}
+					/>
+					<Route path="/article/:id" element={<ArticleView currentUser={user} />} />
+					<Route
+						path="/profile/:id"
+						element={
+							<ProtectedRoute user={user}>
+								<Profile currentUser={user} onUserUpdated={setUser} />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/authors"
+						element={
+							<ProtectedRoute user={user}>
+								<Authors />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/communities"
+						element={
+							<ProtectedRoute user={user}>
+								<Communities currentUser={user} />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/community/:id/members"
+						element={
+							<ProtectedRoute user={user}>
+								<CommunityMembers />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/community/:id"
+						element={
+							<ProtectedRoute user={user}>
+								<CommunityView currentUser={user} />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/people"
+						element={user ? <Navigate to="/authors" replace /> : <Navigate to="/" replace />}
+					/>
+					<Route
+						path="/write"
+						element={
+							<ProtectedRoute user={user}>
+								<WriteRoute user={user} />
+							</ProtectedRoute>
+						}
+					/>
+					<Route
+						path="/edit/:id"
+						element={
+							<ProtectedRoute user={user}>
+								{user ? <Editor currentUser={user} /> : null}
+							</ProtectedRoute>
+						}
+					/>
+					<Route path="*" element={<Navigate to="/" replace />} />
+				</Routes>
+			</div>
+			{showFooter && <Footer user={user} />}
+		</div>
+	);
+}
+
 export default function App() {
 	const [user, setUser] = useState<UserType | null>(null);
 	const [loading, setLoading] = useState(true);
@@ -76,93 +179,7 @@ export default function App() {
 
 	return (
 		<Router>
-			<div className="min-h-screen bg-north-50 font-sans text-north-800 flex flex-col">
-				<Header user={user} onLogout={handleLogout} />
-				<div className="flex-1">
-					<Routes>
-						<Route path="/" element={user ? <Feed currentUser={user} /> : <Landing />} />
-						<Route
-							path="/register"
-							element={
-								<GuestOnly user={user}>
-									<Register onLogin={setUser} />
-								</GuestOnly>
-							}
-						/>
-						<Route
-							path="/login"
-							element={
-								<GuestOnly user={user}>
-									<Login onLogin={setUser} />
-								</GuestOnly>
-							}
-						/>
-						<Route path="/article/:id" element={<ArticleView currentUser={user} />} />
-						<Route
-							path="/profile/:id"
-							element={
-								<ProtectedRoute user={user}>
-									<Profile currentUser={user} onUserUpdated={setUser} />
-								</ProtectedRoute>
-							}
-						/>
-						<Route
-							path="/authors"
-							element={
-								<ProtectedRoute user={user}>
-									<Authors />
-								</ProtectedRoute>
-							}
-						/>
-						<Route
-							path="/communities"
-							element={
-								<ProtectedRoute user={user}>
-									<Communities currentUser={user} />
-								</ProtectedRoute>
-							}
-						/>
-						<Route
-							path="/community/:id/members"
-							element={
-								<ProtectedRoute user={user}>
-									<CommunityMembers />
-								</ProtectedRoute>
-							}
-						/>
-						<Route
-							path="/community/:id"
-							element={
-								<ProtectedRoute user={user}>
-									<CommunityView currentUser={user} />
-								</ProtectedRoute>
-							}
-						/>
-						<Route
-							path="/people"
-							element={user ? <Navigate to="/authors" replace /> : <Navigate to="/" replace />}
-						/>
-						<Route
-							path="/write"
-							element={
-								<ProtectedRoute user={user}>
-									<WriteRoute user={user} />
-								</ProtectedRoute>
-							}
-						/>
-						<Route
-							path="/edit/:id"
-							element={
-								<ProtectedRoute user={user}>
-									{user ? <Editor currentUser={user} /> : null}
-								</ProtectedRoute>
-							}
-						/>
-						<Route path="*" element={<Navigate to="/" replace />} />
-					</Routes>
-				</div>
-				<Footer />
-			</div>
+			<AppShell user={user} setUser={setUser} onLogout={handleLogout} />
 		</Router>
 	);
 }

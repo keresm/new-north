@@ -62,7 +62,7 @@ func (s *Store) GetUserByToken(token string) *models.User {
 
 func (s *Store) GetUsers() []*models.User {
 	ctx := context.Background()
-	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, joined_at::text FROM users ORDER BY joined_at DESC")
+	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, links, joined_at::text FROM users ORDER BY joined_at DESC")
 	if err != nil {
 		return []*models.User{}
 	}
@@ -83,7 +83,7 @@ func (s *Store) GetUsers() []*models.User {
 
 func (s *Store) GetUserByID(id string) *models.User {
 	ctx := context.Background()
-	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, joined_at::text FROM users WHERE id = $1", id)
+	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, links, joined_at::text FROM users WHERE id = $1", id)
 	if err != nil {
 		return nil
 	}
@@ -97,7 +97,7 @@ func (s *Store) GetUserByID(id string) *models.User {
 
 func (s *Store) GetUserByTelegramHandle(handle string) *models.User {
 	ctx := context.Background()
-	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, joined_at::text FROM users WHERE telegram_handle = $1", handle)
+	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, links, joined_at::text FROM users WHERE telegram_handle = $1", handle)
 	if err != nil {
 		return nil
 	}
@@ -111,7 +111,7 @@ func (s *Store) GetUserByTelegramHandle(handle string) *models.User {
 
 func (s *Store) GetUserByNickname(nickname string) *models.User {
 	ctx := context.Background()
-	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, joined_at::text FROM users WHERE LOWER(nickname) = LOWER($1)", nickname)
+	rows, err := s.db.Pool.Query(ctx, "SELECT id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, links, joined_at::text FROM users WHERE LOWER(nickname) = LOWER($1)", nickname)
 	if err != nil {
 		return nil
 	}
@@ -134,9 +134,12 @@ func (s *Store) SaveUser(user *models.User) error {
 	if user.Hobbies == nil {
 		user.Hobbies = []string{}
 	}
+	if user.Links == nil {
+		user.Links = []string{}
+	}
 	_, err := s.db.Pool.Exec(ctx,
-		`INSERT INTO users (id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, joined_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+		`INSERT INTO users (id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, links, joined_at)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
 		 ON CONFLICT (id) DO UPDATE SET
 		 telegram_handle = EXCLUDED.telegram_handle,
 		 nickname = EXCLUDED.nickname,
@@ -152,10 +155,11 @@ func (s *Store) SaveUser(user *models.User) error {
 		 club_offers = EXCLUDED.club_offers,
 		 github_url = EXCLUDED.github_url,
 		 roles = EXCLUDED.roles,
-		 hobbies = EXCLUDED.hobbies`,
+		 hobbies = EXCLUDED.hobbies,
+		 links = EXCLUDED.links`,
 		user.ID, user.TelegramHandle, user.Nickname, user.FullName, user.AvatarURL, user.BannerURL,
 		user.Country, user.City, user.Bio, user.Occupation, user.Company, user.AboutClub,
-		user.ClubOffers, user.GithubURL, user.Roles, user.Hobbies, user.JoinedAt)
+		user.ClubOffers, user.GithubURL, user.Roles, user.Hobbies, user.Links, user.JoinedAt)
 	return err
 }
 
@@ -167,7 +171,10 @@ func (s *Store) CreateUser(input models.RegisterInput) *models.User {
 	if avatarURL == "" {
 		avatarURL = "/mocks/avatar-placeholder.jpg"
 	}
-	bannerURL := "/mocks/cover-placeholder.jpg"
+	bannerURL := input.BannerURL
+	if bannerURL == "" {
+		bannerURL = "/mocks/cover-placeholder.jpg"
+	}
 	if input.ClubOffers == nil {
 		input.ClubOffers = []string{}
 	}
@@ -177,12 +184,15 @@ func (s *Store) CreateUser(input models.RegisterInput) *models.User {
 	if input.Hobbies == nil {
 		input.Hobbies = []string{}
 	}
+	if input.Links == nil {
+		input.Links = []string{}
+	}
 	_, err := s.db.Pool.Exec(ctx,
-		`INSERT INTO users (id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, joined_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`,
+		`INSERT INTO users (id, telegram_handle, nickname, full_name, avatar_url, banner_url, country, city, bio, occupation, company, about_club, club_offers, github_url, roles, hobbies, links, joined_at)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)`,
 		id, input.TelegramHandle, input.Nickname, input.FullName, avatarURL, bannerURL,
 		input.Country, input.City, input.Bio, input.Occupation, input.Company, input.AboutClub,
-		input.ClubOffers, input.GithubURL, input.Roles, input.Hobbies, now)
+		input.ClubOffers, input.GithubURL, input.Roles, input.Hobbies, input.Links, now)
 	if err != nil {
 		return nil
 	}
@@ -203,6 +213,7 @@ func (s *Store) CreateUser(input models.RegisterInput) *models.User {
 		GithubURL:      input.GithubURL,
 		Roles:          input.Roles,
 		Hobbies:        input.Hobbies,
+		Links:          input.Links,
 		JoinedAt:       now,
 	}
 }
@@ -698,7 +709,7 @@ func (s *Store) GetFollowing(followerID string) []string {
 func (s *Store) GetAuthorsLeaderboard() []models.LeaderboardEntry {
 	ctx := context.Background()
 	rows, err := s.db.Pool.Query(ctx,
-		`SELECT u.id, u.telegram_handle, u.nickname, u.full_name, u.avatar_url, u.banner_url, u.country, u.city, u.bio, u.occupation, u.company, u.about_club, u.club_offers, u.github_url, u.roles, u.hobbies, u.joined_at,
+		`SELECT u.id, u.telegram_handle, u.nickname, u.full_name, u.avatar_url, u.banner_url, u.country, u.city, u.bio, u.occupation, u.company, u.about_club, u.club_offers, u.github_url, u.roles, u.hobbies, u.links, u.joined_at,
 		        COUNT(a.id) AS article_count
 		 FROM users u
 		 LEFT JOIN articles a ON a.author_id = u.id
@@ -715,7 +726,7 @@ func (s *Store) GetAuthorsLeaderboard() []models.LeaderboardEntry {
 		var count int
 		rows.Scan(&u.ID, &u.TelegramHandle, &u.Nickname, &u.FullName, &u.AvatarURL, &u.BannerURL,
 			&u.Country, &u.City, &u.Bio, &u.Occupation, &u.Company, &u.AboutClub, &u.ClubOffers,
-			&u.GithubURL, &u.Roles, &u.Hobbies, &u.JoinedAt, &count)
+			&u.GithubURL, &u.Roles, &u.Hobbies, &u.Links, &u.JoinedAt, &count)
 		entries = append(entries, models.LeaderboardEntry{User: u, ArticleCount: count})
 	}
 	return entries
@@ -724,10 +735,19 @@ func (s *Store) GetAuthorsLeaderboard() []models.LeaderboardEntry {
 func (s *Store) Seed(ctx context.Context) error {
 	for i := range initialUsers {
 		u := initialUsers[i]
+		if u.Roles == nil {
+			u.Roles = []string{}
+		}
+		if u.Hobbies == nil {
+			u.Hobbies = []string{}
+		}
+		if u.Links == nil {
+			u.Links = []string{}
+		}
 		_, err := s.db.Pool.Exec(ctx,
-			`INSERT INTO users (id, telegram_handle, full_name, avatar_url, banner_url, bio, github_url, roles, hobbies, joined_at)
-			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (id) DO NOTHING`,
-			u.ID, u.TelegramHandle, u.FullName, u.AvatarURL, u.BannerURL, u.Bio, u.GithubURL, u.Roles, u.Hobbies, u.JoinedAt)
+			`INSERT INTO users (id, telegram_handle, full_name, avatar_url, banner_url, bio, github_url, roles, hobbies, links, joined_at)
+			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) ON CONFLICT (id) DO NOTHING`,
+			u.ID, u.TelegramHandle, u.FullName, u.AvatarURL, u.BannerURL, u.Bio, u.GithubURL, u.Roles, u.Hobbies, u.Links, u.JoinedAt)
 		if err != nil {
 			return err
 		}
@@ -780,7 +800,7 @@ func scanUser(row pgx.Row) *models.User {
 	var u models.User
 	err := row.Scan(&u.ID, &u.TelegramHandle, &u.Nickname, &u.FullName, &u.AvatarURL, &u.BannerURL,
 		&u.Country, &u.City, &u.Bio, &u.Occupation, &u.Company, &u.AboutClub, &u.ClubOffers,
-		&u.GithubURL, &u.Roles, &u.Hobbies, &u.JoinedAt)
+		&u.GithubURL, &u.Roles, &u.Hobbies, &u.Links, &u.JoinedAt)
 	if err != nil {
 		return nil
 	}

@@ -117,7 +117,7 @@ export default function ArticleReactionsControl({
 							title={`${emoji}: ${names}`}
 							className={isFeedCard ? "feed-post__reaction" : "reaction-chip"}
 						>
-							<span className={isFeedCard ? "feed-post__reaction-pill" : "contents"}>
+							<span className={isFeedCard ? "feed-post__reaction-pill" : "reaction-chip__pill"}>
 								<span
 									className={isFeedCard ? "feed-post__emoji" : "reaction-chip__emoji"}
 									aria-hidden="true"
@@ -151,7 +151,9 @@ export default function ArticleReactionsControl({
 					>
 						<span
 							className={
-								isFeedCard ? "feed-post__reaction-pill feed-post__reaction-pill--add" : "contents"
+								isFeedCard
+									? "feed-post__reaction-pill feed-post__reaction-pill--add"
+									: "reaction-chip__pill reaction-chip__pill--add"
 							}
 						>
 							<SmilePlus

@@ -1,42 +1,15 @@
-import { Link } from "react-router-dom";
 import type { Community, User } from "../../types";
+import { getCommunityIcon } from "../../utils/community";
+import { HOBBY_EMOJI, OFFER_EMOJI, ROLE_EMOJI } from "../../utils/profile";
+import CommunityPostBadge from "../ui/CommunityPostBadge";
 
-type ChipLook = { emoji: string; tone: string };
+const TONES = ["peach", "blue", "rose", "lime", "mint", "lilac", "yellow", "sand"];
 
-const DEFAULT_LOOK: ChipLook = { emoji: "✨", tone: "lilac" };
-
-const ROLE_LOOK: Record<string, ChipLook> = {
-	Основатель: { emoji: "🚀", tone: "peach" },
-	Разработчик: { emoji: "💻", tone: "blue" },
-	Дизайнер: { emoji: "🎨", tone: "rose" },
-	Студент: { emoji: "🎓", tone: "lime" },
-	"Люблю кофе": { emoji: "☕", tone: "peach" },
-	Северянин: { emoji: "❄️", tone: "blue" },
-};
-
-const HOBBY_LOOK: Record<string, ChipLook> = {
-	Походы: { emoji: "🥾", tone: "peach" },
-	Шахматы: { emoji: "♟️", tone: "blue" },
-	Музыка: { emoji: "🎧", tone: "rose" },
-	Книги: { emoji: "📚", tone: "lime" },
-	Спорт: { emoji: "🏃", tone: "mint" },
-	Кино: { emoji: "🎬", tone: "lilac" },
-	Фотография: { emoji: "📷", tone: "sand" },
-	Путешествия: { emoji: "🧭", tone: "blue" },
-	"Настольные игры": { emoji: "🎲", tone: "lilac" },
-	Готовка: { emoji: "🍳", tone: "yellow" },
-};
-
-const OFFER_LOOK: Record<string, ChipLook> = {
-	"Открыт к общению": { emoji: "💬", tone: "mint" },
-	"Готов выпить кофе": { emoji: "☕", tone: "peach" },
-	"Могу показать офис": { emoji: "🏢", tone: "sand" },
-	"Готов помочь советом": { emoji: "🌱", tone: "lime" },
-	"Могу менторить": { emoji: "🧭", tone: "blue" },
-	"Ищу ментора": { emoji: "🌱", tone: "mint" },
-	"Хочу дружить": { emoji: "🤝", tone: "rose" },
-	"Ищу работу": { emoji: "🎯", tone: "yellow" },
-};
+function toneFor(value: string): string {
+	let hash = 0;
+	for (const char of value) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+	return TONES[hash % TONES.length];
+}
 
 function Bio({ text }: { text: string }) {
 	return (
@@ -60,20 +33,17 @@ function Bio({ text }: { text: string }) {
 	);
 }
 
-function ChipList({ items, look }: { items: string[]; look: Record<string, ChipLook> }) {
+function ChipList({ items, emojiMap }: { items: string[]; emojiMap: Record<string, string> }) {
 	return (
 		<ul className="profile-chips">
-			{items.map((item) => {
-				const appearance = look[item] ?? DEFAULT_LOOK;
-				return (
-					<li key={item} className={`profile-chip profile-chip--${appearance.tone}`}>
-						<span className="profile-chip__emoji" aria-hidden="true">
-							{appearance.emoji}
-						</span>
-						{item}
-					</li>
-				);
-			})}
+			{items.map((item) => (
+				<li key={item} className={`profile-chip profile-chip--${toneFor(item)}`}>
+					<span className="profile-chip__emoji" aria-hidden="true">
+						{emojiMap[item] ?? "✨"}
+					</span>
+					{item}
+				</li>
+			))}
 		</ul>
 	);
 }
@@ -117,7 +87,7 @@ export default function MemberDetails({
 						<div className="profile-about__row">
 							<dt>Я</dt>
 							<dd>
-								<ChipList items={roles} look={ROLE_LOOK} />
+								<ChipList items={roles} emojiMap={ROLE_EMOJI} />
 							</dd>
 						</div>
 					)}
@@ -125,7 +95,7 @@ export default function MemberDetails({
 						<div className="profile-about__row">
 							<dt>Хобби</dt>
 							<dd>
-								<ChipList items={hobbies} look={HOBBY_LOOK} />
+								<ChipList items={hobbies} emojiMap={HOBBY_EMOJI} />
 							</dd>
 						</div>
 					)}
@@ -133,7 +103,7 @@ export default function MemberDetails({
 						<div className="profile-about__row">
 							<dt>Для сообщества я</dt>
 							<dd>
-								{offers.length > 0 && <ChipList items={offers} look={OFFER_LOOK} />}
+								{offers.length > 0 && <ChipList items={offers} emojiMap={OFFER_EMOJI} />}
 								{aboutClub && <p className="profile-note">{aboutClub}</p>}
 							</dd>
 						</div>
@@ -145,7 +115,11 @@ export default function MemberDetails({
 								<ul className="profile-communities">
 									{communities.map((community) => (
 										<li key={community.id}>
-											<Link to={`/community/${community.id}`}>{community.name}</Link>
+											<CommunityPostBadge
+												communityId={community.id}
+												name={community.name}
+												imageUrl={getCommunityIcon(community)}
+											/>
 										</li>
 									))}
 								</ul>
