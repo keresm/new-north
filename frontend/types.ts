@@ -12,7 +12,10 @@ export interface User {
 	company?: string;
 	aboutClub?: string;
 	clubOffers?: string[];
-	tags: string[];
+	githubUrl?: string;
+	roles?: string[];
+	hobbies?: string[];
+	links?: string[];
 	joinedAt: string;
 }
 
@@ -21,6 +24,10 @@ export interface Comment {
 	authorId: string;
 	text: string;
 	createdAt: string;
+	parentId?: string;
+	votesCount?: number;
+	voted?: boolean;
+	voterIds?: string[];
 }
 
 /** Реакция эмодзи к статье (как в iMessage) */
@@ -40,6 +47,9 @@ export interface ArticleBlock {
 /** public — в общей ленте и у сообщества; community_only — только лента сообщества («только для своих») */
 export type ArticleAudience = "public" | "community_only";
 
+/** Необязательный тег короткого поста */
+export type ShortPostTag = "question" | "looking";
+
 export interface Article {
 	id: string;
 	authorId: string;
@@ -47,15 +57,20 @@ export interface Article {
 	communityId?: string;
 	/** По умолчанию public */
 	audience?: ArticleAudience;
+	/** Модерация постов в сообществах: pending → published/rejected */
+	status?: "published" | "pending" | "rejected";
+	/** Тег короткого поста: вопрос или «ищу» */
+	tag?: ShortPostTag;
 	title: string;
 	preview: string;
 	content: string; // Deprecated: mainly used for preview generation or legacy articles
 	blocks?: ArticleBlock[]; // The new structured content
-	tags: string[];
 	createdAt: string;
 	updatedAt?: string;
 	views: number;
 	commentsCount: number; // Keep for list views
+	bookmarksCount?: number;
+	bookmarked?: boolean;
 	comments?: Comment[]; // The actual comments
 	reactions?: ArticleReaction[];
 }
@@ -74,6 +89,7 @@ export interface Community {
 	/** Кратко о клубе — для карточки и списков (пишет админ при создании/редактировании) */
 	aboutShort: string;
 	coverUrl: string;
+	avatarUrl?: string;
 	creatorId: string;
 	adminIds: string[];
 	memberIds: string[];
@@ -102,6 +118,7 @@ export interface RegisterInput {
 	nickname: string;
 	fullName: string;
 	avatarUrl: string;
+	bannerUrl?: string;
 	country: string;
 	city: string;
 	bio: string;
@@ -109,7 +126,10 @@ export interface RegisterInput {
 	company: string;
 	aboutClub: string;
 	clubOffers: string[];
-	tags: string[];
+	githubUrl?: string;
+	roles?: string[];
+	hobbies?: string[];
+	links?: string[];
 }
 
 export interface LeaderboardEntry {

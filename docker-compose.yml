@@ -9,6 +9,12 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U newnorth -d newnorth"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
 
   backend:
     build: ./backend
@@ -19,7 +25,8 @@ services:
       - DATABASE_URL=postgres://newnorth:newnorth@db:5432/newnorth?sslmode=disable
       - ALLOW_DEV_AUTH=${ALLOW_DEV_AUTH:-true}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
   frontend:
     build: ./frontend

@@ -62,7 +62,10 @@ const httpApi = {
 		request<void>(`/users/${maybeTargetId ?? id}/follow`, { method: "POST" }),
 	unfollowUser: (id: string, maybeTargetId?: string) =>
 		request<void>(`/users/${maybeTargetId ?? id}/follow`, { method: "DELETE" }),
-	getFollowing: (id: string) => request<User[]>(`/users/${id}/following`),
+	getFollowing: (id: string) =>
+		request<string[] | null>(`/users/${id}/following`).then((ids) => ids ?? []),
+	getFollowers: (id: string) =>
+		request<string[] | null>(`/users/${id}/followers`).then((ids) => ids ?? []),
 	isFollowing: (id: string) => request<{ following: boolean }>(`/users/${id}/is-following`),
 
 	// Leaderboard
@@ -90,10 +93,10 @@ const httpApi = {
 
 	deleteArticle: (id: string) => request<void>(`/articles/${id}`, { method: "DELETE" }),
 
-	addComment: (articleId: string, text: string) =>
+	addComment: (articleId: string, text: string, parentId?: string) =>
 		request<Article>(`/articles/${articleId}/comments`, {
 			method: "POST",
-			body: JSON.stringify({ text }),
+			body: JSON.stringify(parentId ? { text, parentId } : { text }),
 		}),
 
 	toggleReaction: (articleId: string, emoji: string) =>
@@ -101,18 +104,53 @@ const httpApi = {
 			method: "POST",
 			body: JSON.stringify({ emoji }),
 		}),
+	toggleCommentVote: (articleId: string, commentId: string) =>
+		request<Article>(`/articles/${articleId}/comments/${commentId}/vote`, {
+			method: "POST",
+		}),
+	setArticleBookmark: (articleId: string, saved: boolean) =>
+		request<{ bookmarked: boolean; bookmarksCount: number }>(`/articles/${articleId}/bookmark`, {
+			method: saved ? "PUT" : "DELETE",
+		}),
 
 	getCommunities: () => request<Community[]>("/communities"),
 
 	getCommunityById: (id: string) => request<Community>(`/communities/${id}`),
 
 	createCommunity: (
-		data: { name: string; description: string; aboutShort?: string },
+		data: {
+			name: string;
+			description: string;
+			aboutShort?: string;
+			coverUrl?: string;
+			avatarUrl?: string;
+		},
 		_creator?: User,
 	) =>
 		request<Community>("/communities", {
 			method: "POST",
 			body: JSON.stringify(data),
+		}),
+	updateCommunity: (
+		id: string,
+		data: {
+			name?: string;
+			aboutShort?: string;
+			description?: string;
+			coverUrl?: string;
+			avatarUrl?: string;
+		},
+	) =>
+		request<Community>(`/communities/${id}`, {
+			method: "PATCH",
+			body: JSON.stringify(data),
+		}),
+	getPendingCommunityArticles: (id: string) =>
+		request<ArticlePage>(`/communities/${id}/pending-articles`),
+	moderateArticle: (articleId: string, status: "published" | "rejected") =>
+		request<Article>(`/articles/${articleId}/moderate`, {
+			method: "POST",
+			body: JSON.stringify({ status }),
 		}),
 
 	getCommunityMembers: (id: string) => request<User[]>(`/communities/${id}/members`),
@@ -177,12 +215,46 @@ export const isMockMode =
 	import.meta.env.VITE_USE_MOCKS === "true" ||
 	(import.meta.env.DEV && import.meta.env.VITE_USE_MOCKS !== "false");
 
+export const canUseTestAccount = import.meta.env.DEV && isMockMode;
+
+/** Creates a local test profile on first use and preserves it on later sign-ins. */
+export async function signInToTestAccount(): Promise<User> {
+	if (!canUseTestAccount) throw new Error("Тестовый аккаунт доступен только в локальном режиме.");
+	const telegramHandle = "test_north";
+	const users = await mockApi.getUsers();
+	if (
+		users.some((user) => user.telegramHandle.replace(/^@/, "").toLowerCase() === telegramHandle)
+	) {
+		return (await mockApi.verifyCode(telegramHandle, "123456")).user;
+	}
+	let nickname = telegramHandle;
+	for (let suffix = 2; users.some((user) => user.nickname?.toLowerCase() === nickname); suffix++) {
+		nickname = `${telegramHandle}_${suffix}`;
+	}
+	return (
+		await mockApi.register({
+			telegramHandle,
+			nickname,
+			fullName: "Тестовый участник",
+			avatarUrl: "/mocks/avatar-placeholder.jpg",
+			country: "Россия",
+			city: "Якутск",
+			bio: "Тестовый профиль для знакомства с New-North. Можно изменить анкету и попробовать публикации.",
+			occupation: "Тестирую New-North",
+			company: "",
+			aboutClub: "",
+			clubOffers: ["Открыт к общению"],
+		})
+	).user;
+}
+
 const READ_METHODS = new Set([
 	"getMe",
 	"getSession",
 	"getUser",
 	"getUsers",
 	"getFollowing",
+	"getFollowers",
 	"isFollowing",
 	"getLeaderboard",
 	"getFeed",
@@ -192,6 +264,7 @@ const READ_METHODS = new Set([
 	"getCommunityMembers",
 	"getCommunitiesForMember",
 	"getCommunityArticles",
+	"getPendingCommunityArticles",
 	"getUserArticles",
 	"getAuthorsLeaderboard",
 	"getCommunitiesByMemberCount",

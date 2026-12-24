@@ -3,7 +3,8 @@ import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
-import { api } from "../services/api";
+import { useToast } from "../components/ui/ToastProvider";
+import { api, canUseTestAccount, signInToTestAccount } from "../services/api";
 import type { User as UserType } from "../types";
 
 type Props = {
@@ -16,8 +17,10 @@ const Login: React.FC<Props> = ({ onLogin }) => {
 	const [authCode, setAuthCode] = useState("");
 	const [touched, setTouched] = useState({ telegramHandle: false, authCode: false });
 	const [error, setError] = useState("");
+	const [pending, setPending] = useState(false);
 	const navigate = useNavigate();
 	const location = useLocation();
+	const toast = useToast();
 	const redirectTo = (location.state as { from?: string } | null)?.from;
 
 	const fieldErrors = useMemo(() => {
@@ -52,22 +55,56 @@ const Login: React.FC<Props> = ({ onLogin }) => {
 	};
 
 	const handleLogin = async () => {
+		if (pending) return;
 		if (!isStepTwoValid) {
 			setTouched((prev) => ({ ...prev, authCode: true }));
 			return;
 		}
 
 		setError("");
+		setPending(true);
 		try {
-			const user = await api.verifyAuthCode(telegramHandle.trim(), authCode.trim());
+			const user = await api.verifyAuthCode(
+				telegramHandle.trim().replace(/^@/, "").toLowerCase(),
+				authCode.trim(),
+			);
 			if (user) {
 				onLogin(user);
+				toast.success(`Вы вошли как @${user.telegramHandle}`);
 				navigate(redirectTo || "/", { replace: true });
 			} else {
-				setError("Invalid credentials");
+				const message = "Не удалось войти. Проверьте Telegram и код.";
+				setError(message);
+				toast.error(message);
 			}
+		} catch (error) {
+			const raw = error instanceof Error ? error.message : "";
+			const message = raw.includes("authentication is not configured")
+				? "Вход на этом сайте пока не настроен. Тестовый аккаунт доступен в локальной версии."
+				: "Не удалось войти. Проверьте Telegram и код.";
+			setError(message);
+			toast.error(message);
+		} finally {
+			setPending(false);
+		}
+	};
+
+	const handleTestLogin = async () => {
+		if (pending) return;
+		setError("");
+		setPending(true);
+		try {
+			const user = await signInToTestAccount();
+			onLogin(user);
+			toast.success("Тестовый аккаунт открыт");
+			navigate(redirectTo || `/profile/${user.id}`, { replace: true });
 		} catch {
-			setError("Invalid credentials");
+			const message =
+				"Не удалось открыть тестовый аккаунт. Проверьте, что браузер разрешает сохранять данные сайта.";
+			setError(message);
+			toast.error(message);
+		} finally {
+			setPending(false);
 		}
 	};
 
@@ -77,7 +114,11 @@ const Login: React.FC<Props> = ({ onLogin }) => {
 				<h2 className="font-serif text-3xl font-bold text-north-900 mb-6 text-center">
 					Добро пожаловать
 				</h2>
-				{error && <div className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">{error}</div>}
+				{error && (
+					<div role="alert" className="bg-red-50 text-red-600 p-3 rounded-lg mb-4 text-sm">
+						{error}
+					</div>
+				)}
 				<div className="space-y-4">
 					{step === 1 ? (
 						<>
@@ -94,7 +135,7 @@ const Login: React.FC<Props> = ({ onLogin }) => {
 							<Button
 								className="w-full mt-4"
 								onClick={handleRequestCode}
-								disabled={!isStepOneValid}
+								disabled={!isStepOneValid || pending}
 							>
 								Получить код
 							</Button>
@@ -115,12 +156,18 @@ const Login: React.FC<Props> = ({ onLogin }) => {
 								}
 							/>
 							<p className="text-xs text-north-500 -mt-2">Тестовый код: 123456</p>
-							<Button className="w-full mt-4" onClick={handleLogin} disabled={!isStepTwoValid}>
-								Войти
+							<Button
+								className="w-full mt-4 min-h-11"
+								onClick={handleLogin}
+								disabled={!isStepTwoValid || pending}
+								aria-busy={pending}
+							>
+								{pending ? "Входим…" : "Войти"}
 							</Button>
 							<button
 								type="button"
 								className="w-full text-center text-sm text-north-500 hover:underline"
+								disabled={pending}
 								onClick={() => {
 									setStep(1);
 									setAuthCode("");
@@ -131,6 +178,23 @@ const Login: React.FC<Props> = ({ onLogin }) => {
 								Изменить Telegram
 							</button>
 						</>
+					)}
+					{canUseTestAccount && (
+						<div className="border-t border-north-100 pt-4">
+							<Button
+								type="button"
+								variant="secondary"
+								onClick={handleTestLogin}
+								disabled={pending}
+								aria-busy={pending}
+								className="min-h-11 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2"
+							>
+								{pending ? "Входим…" : "Войти в тестовый аккаунт"}
+							</Button>
+							<p className="mt-2 text-center text-xs leading-5 text-north-600">
+								Локальный аккаунт: @test_north · код 123456
+							</p>
+						</div>
 					)}
 					<div className="text-center mt-4">
 						<Link to="/register" className="text-north-600 text-sm hover:text-north-900">

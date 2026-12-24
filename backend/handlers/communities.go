@@ -42,6 +42,32 @@ func (h *CommunityHandler) Create(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, c)
 }
 
+func (h *CommunityHandler) Update(w http.ResponseWriter, r *http.Request) {
+	userID, ok := getUserID(r)
+	if !ok {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return
+	}
+	id := r.PathValue("id")
+	var input models.UpdateCommunityInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return
+	}
+	updated, code := h.Store.UpdateCommunity(id, input, userID)
+	if updated == nil {
+		status := http.StatusBadRequest
+		if code == "not_found" {
+			status = http.StatusNotFound
+		} else if code == "forbidden" {
+			status = http.StatusForbidden
+		}
+		writeJSON(w, status, map[string]string{"error": code})
+		return
+	}
+	writeJSON(w, http.StatusOK, updated)
+}
+
 func (h *CommunityHandler) GetMembers(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	c := h.Store.GetCommunityByID(id)
@@ -50,8 +76,8 @@ func (h *CommunityHandler) GetMembers(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	type memberInfo struct {
-		User  models.User `json:"user"`
-		Role  string      `json:"role"`
+		User models.User `json:"user"`
+		Role string      `json:"role"`
 	}
 	members := make([]memberInfo, 0)
 	for _, mid := range c.MemberIDs {

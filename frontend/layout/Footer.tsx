@@ -1,32 +1,73 @@
-import { Mail, Send } from "lucide-react";
 import type React from "react";
+import { Link } from "react-router-dom";
+import type { User } from "../types";
 
-const Footer: React.FC = () => (
+const TELEGRAM_URL = "https://t.me/+7Rj9UbXUsPc5ZmRi";
+
+function TelegramLogo() {
+	return (
+		<svg viewBox="0 0 240 240" width={36} height={36} aria-hidden="true" className="shrink-0">
+			<defs>
+				<linearGradient
+					id="tg-footer-gradient"
+					x1="120"
+					y1="240"
+					x2="120"
+					gradientUnits="userSpaceOnUse"
+				>
+					<stop offset="0" stopColor="#1d93d2" />
+					<stop offset="1" stopColor="#38b0e3" />
+				</linearGradient>
+			</defs>
+			<circle cx="120" cy="120" r="120" fill="url(#tg-footer-gradient)" />
+			<path
+				d="M81.229,128.772l14.237,39.406s1.78,3.687,3.686,3.687,30.255-29.492,30.255-29.492l31.525-60.89L81.737,118.6Z"
+				fill="#c8daea"
+			/>
+			<path
+				d="M100.106,138.878l-2.733,29.046s-1.144,8.9,7.754,0,17.415-15.763,17.415-15.763"
+				fill="#a9c6d8"
+			/>
+			<path
+				d="M81.486,130.178,52.2,120.636s-3.5-1.42-2.373-4.64c.232-.664.7-1.229,2.1-2.2,6.489-4.523,120.106-45.36,120.106-45.36s3.208-1.081,5.1-.362a2.766,2.766,0,0,1,1.885,2.055,9.357,9.357,0,0,1,.254,2.585c-.009.752-.1,1.449-.169,2.542-.692,11.165-21.4,94.493-21.4,94.493s-1.239,4.876-5.678,5.043A8.13,8.13,0,0,1,146.1,172.5c-8.711-7.493-38.819-27.727-45.472-32.177a1.27,1.27,0,0,1-.546-.9c-.093-.469.417-1.05.417-1.05s52.426-46.6,53.821-51.492c.108-.379-.3-.566-.848-.4-3.482,1.281-63.844,39.4-70.506,43.607A3.21,3.21,0,0,1,81.486,130.178Z"
+				fill="#fff"
+			/>
+		</svg>
+	);
+}
+
+const Footer: React.FC<{ user: User | null }> = ({ user }) => (
 	<footer className="mt-auto border-t border-north-200 bg-white py-4">
-		<div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:px-6 md:flex-row">
-			<div className="flex items-center gap-2">
-				<img src="/logo.png" alt="" aria-hidden="true" className="h-6 w-6 object-contain" />
-				<span className="font-serif text-base font-bold text-north-800 sm:text-lg">New-North</span>
-			</div>
+		<div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-6">
+			<Link to="/" className="group flex items-center gap-1 justify-self-start">
+				<img
+					src="/new-north-logo.png"
+					width={48}
+					height={32}
+					alt=""
+					aria-hidden="true"
+					className="h-8 w-auto object-contain transition-transform duration-200 group-hover:-translate-y-0.5"
+				/>
+				<span className="font-serif text-xl font-bold tracking-tight text-north-800">
+					New-North
+				</span>
+			</Link>
 
-			<div className="flex items-center gap-5 text-sm text-north-500 sm:gap-8">
-				<a
-					href="https://t.me/your_group"
-					target="_blank"
-					rel="noreferrer"
-					className="flex min-h-11 items-center gap-2 rounded-md px-1 transition-colors hover:text-north-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-north-800"
-				>
-					<Send size={18} aria-hidden="true" />
-					tg-канал
-				</a>
-				<a
-					href="mailto:new-north@gmail.com"
-					className="flex min-h-11 items-center gap-2 rounded-md px-1 transition-colors hover:text-north-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-north-800"
-				>
-					<Mail size={18} aria-hidden="true" />
-					n-n@gmail.com
-				</a>
+			<div className="flex justify-center">
+				{user && (
+					<a
+						href={TELEGRAM_URL}
+						target="_blank"
+						rel="noreferrer"
+						aria-label="Telegram-канал New-North"
+						title="Telegram-канал New-North"
+						className="flex min-h-11 items-center rounded-full transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-north-800"
+					>
+						<TelegramLogo />
+					</a>
+				)}
 			</div>
+			<span aria-hidden="true" />
 		</div>
 	</footer>
 );

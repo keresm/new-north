@@ -1,96 +1,76 @@
-import { ChevronRight, Users } from "lucide-react";
-import type React from "react";
-import { useEffect, useState } from "react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { api } from "../../services/api";
 import type { Community, User } from "../../types";
+import { sortUsersByJoinedAt } from "../../utils/profile";
+import CommunityCard from "./SidebarCommunityCard";
+import PersonRow from "./SidebarPersonRow";
+import "./FeedSidebar.css";
 
-const TOP_LIMIT = 5;
+const NEW_MEMBERS_LIMIT = 5;
+const COMMUNITIES_LIMIT = 5;
 
-type Props = {
-	communities: Community[];
-};
+type Props = { communities: Community[]; users: User[]; loading: boolean; loadError: boolean };
 
-const FeedSidebar: React.FC<Props> = ({ communities }) => {
-	const [topAuthors, setTopAuthors] = useState<{ user: User; articleCount: number }[]>([]);
-	const topCommunities = communities.slice(0, TOP_LIMIT);
-
-	useEffect(() => {
-		(async () => {
-			const authors = await api.getAuthorsLeaderboard();
-			setTopAuthors((authors ?? []).slice(0, TOP_LIMIT));
-		})();
-	}, []);
-
+export default function FeedSidebar({ communities, users, loading, loadError }: Props) {
+	const newMembers = sortUsersByJoinedAt(users).slice(0, NEW_MEMBERS_LIMIT);
 	return (
-		<aside className="w-full md:w-[300px] md:shrink-0 space-y-6 md:sticky md:top-20 md:self-start">
-			<section className="bg-white rounded-xl border border-north-200 p-5 shadow-sm">
-				<h2 className="font-serif font-bold text-lg text-north-900 mb-2">Что такое блог?</h2>
-				<p className="text-sm text-north-600 leading-relaxed">
-					New-North — это информационный блог про республику.
-				</p>
-			</section>
-
-			<section className="bg-white rounded-xl border border-north-200 p-5 shadow-sm">
-				<div className="flex items-center justify-between mb-3">
-					<h2 className="font-serif font-bold text-lg text-north-900">Топ пользователей</h2>
-					<Link
-						to="/authors"
-						className="text-xs text-north-500 hover:text-north-800 flex items-center gap-0.5"
-					>
-						Все <ChevronRight size={14} />
+		<aside className="nn-sidebar" aria-label="Участники и сообщества">
+			<section className="nn-sidebar-box" aria-labelledby="new-members-title">
+				<div className="nn-sidebar-heading">
+					<h2 id="new-members-title">Новые люди</h2>
+					<Link className="nn-sidebar-all" to="/people" aria-label="Все участники">
+						Все <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
 					</Link>
 				</div>
-				<ul className="space-y-3">
-					{topAuthors.map(({ user, articleCount }) => (
-						<li key={user.id}>
-							<Link
-								to={`/profile/${user.id}`}
-								className="flex items-center justify-between gap-2 group"
-							>
-								<span className="text-sm font-medium text-north-800 truncate group-hover:text-north-600">
-									@{user.telegramHandle}
-								</span>
-								<span className="text-xs text-north-400 shrink-0 tabular-nums">{articleCount}</span>
-							</Link>
-						</li>
-					))}
-				</ul>
+				{loading && (
+					<p className="nn-sidebar-status" role="status">
+						Загружаем участников…
+					</p>
+				)}
+				{!loading && loadError && (
+					<p className="nn-sidebar-status">Не удалось загрузить участников.</p>
+				)}
+				{!loading && !loadError && newMembers.length === 0 && (
+					<p className="nn-sidebar-status">Пока нет участников.</p>
+				)}
+				{!loading && !loadError && (
+					<ul className="nn-sidebar-list">
+						{newMembers.map((user) => (
+							<li key={user.id}>
+								<PersonRow user={user} />
+							</li>
+						))}
+					</ul>
+				)}
 			</section>
-
-			<section className="bg-white rounded-xl border border-north-200 p-5 shadow-sm">
-				<div className="flex items-center justify-between mb-3">
-					<h2 className="font-serif font-bold text-lg text-north-900 flex items-center gap-2">
-						<Users size={18} className="text-north-500" />
-						Топ сообществ
-					</h2>
-					<Link
-						to="/communities"
-						className="text-xs text-north-500 hover:text-north-800 flex items-center gap-0.5"
-					>
-						Все <ChevronRight size={14} />
+			<section className="nn-sidebar-box" aria-labelledby="sidebar-communities-title">
+				<div className="nn-sidebar-heading">
+					<h2 id="sidebar-communities-title">Сообщества</h2>
+					<Link className="nn-sidebar-all" to="/communities" aria-label="Все сообщества">
+						Все <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
 					</Link>
 				</div>
-				<ul className="space-y-3">
-					{topCommunities.map((c) => (
-						<li key={c.id}>
-							<Link
-								to={`/community/${c.id}`}
-								className="flex items-center justify-between gap-2 group"
-							>
-								<span className="text-sm font-medium text-north-800 truncate group-hover:text-north-600">
-									{c.name}
-								</span>
-								<span className="text-xs text-north-400 shrink-0 tabular-nums">
-									{c.memberIds.length}
-								</span>
-							</Link>
-						</li>
-					))}
-				</ul>
+				{loading && (
+					<p className="nn-sidebar-status" role="status">
+						Загружаем сообщества…
+					</p>
+				)}
+				{!loading && loadError && (
+					<p className="nn-sidebar-status">Не удалось загрузить сообщества.</p>
+				)}
+				{!loading && !loadError && communities.length === 0 && (
+					<p className="nn-sidebar-status">Пока нет сообществ.</p>
+				)}
+				{!loading && !loadError && (
+					<ul className="nn-sidebar-list">
+						{communities.slice(0, COMMUNITIES_LIMIT).map((community) => (
+							<li key={community.id}>
+								<CommunityCard community={community} users={users} />
+							</li>
+						))}
+					</ul>
+				)}
 			</section>
 		</aside>
 	);
-};
-
-export default FeedSidebar;
+}

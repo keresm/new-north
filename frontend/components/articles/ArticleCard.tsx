@@ -2,9 +2,11 @@ import { Eye, MessageSquare } from "lucide-react";
 import type React from "react";
 import { Link } from "react-router-dom";
 import type { Article as ArticleType, Community, User as UserType } from "../../types";
+import { getCommunityIcon } from "../../utils/community";
+import { getUserHandle } from "../../utils/profile";
 import CommunityPostBadge from "../ui/CommunityPostBadge";
-import Tag from "../ui/Tag";
 import ArticleReactionsControl from "./ArticleReactionsControl";
+import PublicationTime from "./PublicationTime";
 
 type Props = {
 	article: ArticleType;
@@ -13,33 +15,8 @@ type Props = {
 	users: UserType[];
 	currentUser: UserType | null;
 	onArticleUpdated?: (article: ArticleType) => void;
-	variant?: "default" | "feed";
 	/** если false — без строки автора (например, свои статьи в профиле) */
 	showAuthor?: boolean;
-};
-
-const getFeedDescription = (article: ArticleType) => {
-	const preview = article.preview.trim().replace(/\s*\.{3,}\s*$/, "");
-	const paragraphs =
-		article.blocks
-			?.filter((block) => block.type === "paragraph")
-			.map((block) => block.content.trim())
-			.filter(Boolean)
-			.join(" ") ?? "";
-
-	if (!paragraphs) return preview || article.content;
-	if (!preview) return paragraphs;
-
-	const normalizedPreview = preview.toLocaleLowerCase();
-	const normalizedParagraphs = paragraphs.toLocaleLowerCase();
-	if (
-		normalizedParagraphs.includes(normalizedPreview) ||
-		normalizedPreview.includes(normalizedParagraphs)
-	) {
-		return paragraphs.length >= preview.length ? paragraphs : preview;
-	}
-
-	return `${preview}. ${paragraphs}`;
 };
 
 const ArticleCard: React.FC<Props> = ({
@@ -49,29 +26,8 @@ const ArticleCard: React.FC<Props> = ({
 	users,
 	currentUser,
 	onArticleUpdated,
-	variant = "default",
 	showAuthor = true,
 }) => {
-	const isFeed = variant === "feed";
-	const primaryTopic = article.tags[0];
-	const description = isFeed ? getFeedDescription(article) : article.preview;
-	const feedMetadata = isFeed && (community || primaryTopic) && (
-		<div className="flex min-w-0 flex-wrap items-center gap-1.5">
-			{community && (
-				<CommunityPostBadge
-					communityId={community.id}
-					name={community.name}
-					imageUrl={community.coverUrl}
-				/>
-			)}
-			{primaryTopic && (
-				<span className="inline-flex min-h-8 items-center rounded-full border border-north-200 bg-north-50 px-3 py-1 text-xs font-medium text-north-600">
-					{primaryTopic}
-				</span>
-			)}
-		</div>
-	);
-
 	return (
 		<article className="rounded-xl border border-north-200 bg-white p-5 transition-[border-color,box-shadow] duration-200 hover:border-north-300 hover:shadow-sm">
 			{showAuthor && author && (
@@ -97,16 +53,24 @@ const ArticleCard: React.FC<Props> = ({
 							>
 								{author.fullName}
 							</Link>
-							{feedMetadata}
+							{getUserHandle(author) && (
+								<Link
+									to={`/profile/${author.id}`}
+									className="min-w-0 break-all rounded text-sm text-north-500 hover:text-north-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500"
+								>
+									@{getUserHandle(author)}
+								</Link>
+							)}
+							<span className="inline-flex items-baseline gap-2 whitespace-nowrap text-xs text-north-500">
+								<span aria-hidden="true">·</span>
+								<PublicationTime value={article.createdAt} />
+							</span>
 						</div>
-						<p className="mt-0.5 text-xs text-north-500">
-							{new Date(article.createdAt).toLocaleDateString()}
-						</p>
 					</div>
 				</div>
 			)}
-			{isFeed && (!showAuthor || !author) && feedMetadata && (
-				<div className="mb-3">{feedMetadata}</div>
+			{(!showAuthor || !author) && (
+				<PublicationTime value={article.createdAt} className="mb-3 block text-xs text-north-500" />
 			)}
 			<Link
 				to={`/article/${article.id}`}
@@ -115,17 +79,16 @@ const ArticleCard: React.FC<Props> = ({
 				<h2 className="mb-1.5 font-serif text-xl font-bold text-north-800 transition-colors hover:text-north-600 sm:text-2xl">
 					{article.title}
 				</h2>
-				<p className={`leading-6 text-north-600 ${isFeed ? "line-clamp-2" : "mb-4"}`}>
-					{description}
-				</p>
+				<p className="mb-4 leading-6 text-north-600">{article.preview}</p>
 			</Link>
 
-			{!isFeed && (community || primaryTopic) && (
-				<div className="mb-4 flex flex-wrap items-center gap-2">
-					{community && <CommunityPostBadge communityId={community.id} name={community.name} />}
-					{article.tags.map((tag) => (
-						<Tag key={tag}>{tag}</Tag>
-					))}
+			{community && (
+				<div className="mb-4">
+					<CommunityPostBadge
+						communityId={community.id}
+						name={community.name}
+						imageUrl={getCommunityIcon(community)}
+					/>
 				</div>
 			)}
 
@@ -134,8 +97,8 @@ const ArticleCard: React.FC<Props> = ({
 					<ArticleReactionsControl
 						article={article}
 						users={users}
-						currentUser={isFeed ? null : currentUser}
-						onUpdated={isFeed ? undefined : (updated) => onArticleUpdated?.(updated)}
+						currentUser={currentUser}
+						onUpdated={(updated) => onArticleUpdated?.(updated)}
 						richHover={false}
 					/>
 				</div>

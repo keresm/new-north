@@ -3,6 +3,8 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"regexp"
+	"strings"
 
 	"new-north-backend/models"
 	"new-north-backend/store"
@@ -11,6 +13,8 @@ import (
 type UserHandler struct {
 	Store *store.Store
 }
+
+var profileNicknamePattern = regexp.MustCompile(`^[a-z0-9._-]{3,30}$`)
 
 func (h *UserHandler) ListUsers(w http.ResponseWriter, r *http.Request) {
 	users := h.Store.GetUsers()
@@ -49,10 +53,24 @@ func (h *UserHandler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if input.FullName != nil {
-		user.FullName = *input.FullName
+		name := strings.TrimSpace(*input.FullName)
+		if name == "" {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "full name is required"})
+			return
+		}
+		user.FullName = name
 	}
 	if input.Nickname != nil {
-		user.Nickname = *input.Nickname
+		nickname := strings.ToLower(strings.TrimSpace(*input.Nickname))
+		if !profileNicknamePattern.MatchString(nickname) {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid nickname"})
+			return
+		}
+		if existing := h.Store.GetUserByNickname(nickname); existing != nil && existing.ID != userID {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "nickname already exists"})
+			return
+		}
+		user.Nickname = nickname
 	}
 	if input.Bio != nil {
 		user.Bio = *input.Bio
@@ -75,8 +93,17 @@ func (h *UserHandler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	if input.ClubOffers != nil {
 		user.ClubOffers = *input.ClubOffers
 	}
-	if input.Tags != nil {
-		user.Tags = *input.Tags
+	if input.GithubURL != nil {
+		user.GithubURL = strings.TrimSpace(*input.GithubURL)
+	}
+	if input.Roles != nil {
+		user.Roles = *input.Roles
+	}
+	if input.Hobbies != nil {
+		user.Hobbies = *input.Hobbies
+	}
+	if input.Links != nil {
+		user.Links = *input.Links
 	}
 	if input.AvatarURL != nil {
 		user.AvatarURL = *input.AvatarURL
@@ -85,9 +112,21 @@ func (h *UserHandler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 		user.BannerURL = *input.BannerURL
 	}
 	if input.TelegramHandle != nil {
-		user.TelegramHandle = *input.TelegramHandle
+		handle := strings.ToLower(strings.TrimPrefix(strings.TrimSpace(*input.TelegramHandle), "@"))
+		if handle == "" {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "telegram is required"})
+			return
+		}
+		if existing := h.Store.GetUserByTelegramHandle(handle); existing != nil && existing.ID != userID {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "user already exists"})
+			return
+		}
+		user.TelegramHandle = handle
 	}
-	h.Store.SaveUser(user)
+	if err := h.Store.SaveUser(user); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "unable to save user"})
+		return
+	}
 	writeJSON(w, http.StatusOK, user)
 }
 
@@ -98,6 +137,10 @@ func (h *UserHandler) GetUserArticles(w http.ResponseWriter, r *http.Request) {
 	articles, hasMore := h.Store.GetArticlesForProfile(authorID, viewerID, limit, offset)
 	if articles == nil {
 		articles = []*models.Article{}
+	}
+	if err := h.Store.LoadArticleBookmarks(articles, viewerID); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "unable to load bookmarks"})
+		return
 	}
 	writeJSON(w, http.StatusOK, models.ArticlePage{Items: articles, HasMore: hasMore})
 }
@@ -148,4 +191,13 @@ func (h *UserHandler) GetFollowing(w http.ResponseWriter, r *http.Request) {
 	userID := r.PathValue("id")
 	following := h.Store.GetFollowing(userID)
 	writeJSON(w, http.StatusOK, following)
+}
+
+func (h *UserHandler) GetFollowers(w http.ResponseWriter, r *http.Request) {
+	userID := r.PathValue("id")
+	followers := h.Store.GetFollowers(userID)
+	if followers == nil {
+		followers = []string{}
+	}
+	writeJSON(w, http.StatusOK, followers)
 }
