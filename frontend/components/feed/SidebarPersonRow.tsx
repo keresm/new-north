@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { User } from "../../types";
 
 export default function PersonRow({ user }: { user: User }) {
-	const location = user.city?.trim() || user.country?.trim();
+	const location = [user.city?.trim(), user.country?.trim()].filter(Boolean).join(", ");
 	const profileUrl = `/profile/${user.id}`;
 	return (
 		<div className="nn-sidebar-person">

@@ -179,6 +179,7 @@ const Editor: React.FC<Props> = ({ currentUser }) => {
 		try {
 			const existing = id ? await api.getArticleById(id) : undefined;
 			let resolvedCommunityId = communityId || undefined;
+			let resolvedCommunity: Community | null = null;
 			if (existing && existing.authorId !== currentUser.id) {
 				resolvedCommunityId = existing.communityId;
 			}
@@ -188,6 +189,7 @@ const Editor: React.FC<Props> = ({ currentUser }) => {
 					toast.error("Вы не состоите в выбранном сообществе");
 					return;
 				}
+				resolvedCommunity = c;
 			}
 
 			const resolvedAudience: ArticleAudience = !resolvedCommunityId ? "public" : audience;
@@ -227,7 +229,17 @@ const Editor: React.FC<Props> = ({ currentUser }) => {
 			};
 
 			await api.saveArticle(article);
-			toast.success(id ? "Публикация обновлена" : "Пост опубликован");
+			const requiresApproval =
+				!!resolvedCommunity &&
+				currentUser.id !== resolvedCommunity.creatorId &&
+				!resolvedCommunity.adminIds.includes(currentUser.id);
+			toast.success(
+				id
+					? "Публикация обновлена"
+					: requiresApproval
+						? "Пост отправлен на модерацию"
+						: "Пост опубликован",
+			);
 			navigate(resolvedCommunityId ? `/community/${resolvedCommunityId}` : "/");
 		} catch {
 			toast.error("Не удалось сохранить публикацию. Попробуйте ещё раз.");

@@ -6,18 +6,19 @@ import CommunityCard from "./SidebarCommunityCard";
 import PersonRow from "./SidebarPersonRow";
 import "./FeedSidebar.css";
 
-const PREVIEW_LIMIT = 3;
+const NEW_MEMBERS_LIMIT = 5;
+const COMMUNITIES_LIMIT = 5;
 
 type Props = { communities: Community[]; users: User[]; loading: boolean; loadError: boolean };
 
 export default function FeedSidebar({ communities, users, loading, loadError }: Props) {
-	const newMembers = sortUsersByJoinedAt(users).slice(0, PREVIEW_LIMIT);
+	const newMembers = sortUsersByJoinedAt(users).slice(0, NEW_MEMBERS_LIMIT);
 	return (
 		<aside className="nn-sidebar" aria-label="Участники и сообщества">
 			<section className="nn-sidebar-box" aria-labelledby="new-members-title">
 				<div className="nn-sidebar-heading">
 					<h2 id="new-members-title">Новые люди</h2>
-					<Link className="nn-sidebar-all" to="/authors?sort=newest" aria-label="Все участники">
+					<Link className="nn-sidebar-all" to="/people" aria-label="Все участники">
 						Все <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
 					</Link>
 				</div>
@@ -62,7 +63,7 @@ export default function FeedSidebar({ communities, users, loading, loadError }: 
 				)}
 				{!loading && !loadError && (
 					<ul className="nn-sidebar-list">
-						{communities.slice(0, PREVIEW_LIMIT).map((community) => (
+						{communities.slice(0, COMMUNITIES_LIMIT).map((community) => (
 							<li key={community.id}>
 								<CommunityCard community={community} users={users} />
 							</li>

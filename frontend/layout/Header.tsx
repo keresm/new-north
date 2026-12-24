@@ -31,7 +31,7 @@ const Header: React.FC<Props> = ({ user, onLogout }) => {
 						<span className="home-header__write-emoji" aria-hidden="true">
 							✏️
 						</span>
-						<span>Написать</span>
+						<span className="home-header__write-label">Написать</span>
 					</Link>
 					<Link className="home-header__icon" to={`/profile/${user.id}`} aria-label="Мой профиль">
 						<span className="home-header__avatar">

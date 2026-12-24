@@ -72,6 +72,18 @@ func (h *ArticleHandler) CreateArticle(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request"})
 		return
 	}
+	input.Status = "published"
+	if input.CommunityID != nil && *input.CommunityID != "" {
+		community := h.Store.GetCommunityByID(*input.CommunityID)
+		if community == nil {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "community not found"})
+			return
+		}
+		isModerator := community.CreatorID == userID || containsString(community.AdminIDs, userID)
+		if !isModerator {
+			input.Status = "pending"
+		}
+	}
 	article := h.Store.CreateArticle(input, userID)
 	h.writeArticle(w, r, http.StatusCreated, article)
 }
@@ -218,6 +230,65 @@ func (h *ArticleHandler) ToggleReaction(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	h.writeArticle(w, r, http.StatusOK, updated)
+}
+
+func (h *ArticleHandler) PendingByCommunity(w http.ResponseWriter, r *http.Request) {
+	userID, ok := getUserID(r)
+	if !ok {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return
+	}
+	communityID := r.PathValue("id")
+	community := h.Store.GetCommunityByID(communityID)
+	if community == nil {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "community not found"})
+		return
+	}
+	if community.CreatorID != userID && !containsString(community.AdminIDs, userID) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "forbidden"})
+		return
+	}
+	articles := h.Store.GetPendingArticlesByCommunity(communityID)
+	if err := h.Store.LoadArticleBookmarks(articles, userID); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "unable to load bookmarks"})
+		return
+	}
+	writeJSON(w, http.StatusOK, models.ArticlePage{Items: articles, HasMore: false})
+}
+
+func (h *ArticleHandler) ModerateArticle(w http.ResponseWriter, r *http.Request) {
+	userID, ok := getUserID(r)
+	if !ok {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return
+	}
+	articleID := r.PathValue("id")
+	var input models.ModerateArticleInput
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request"})
+		return
+	}
+	updated, code := h.Store.ModerateArticle(articleID, userID, input.Status)
+	if updated == nil {
+		status := http.StatusBadRequest
+		if code == "not_found" {
+			status = http.StatusNotFound
+		} else if code == "forbidden" {
+			status = http.StatusForbidden
+		}
+		writeJSON(w, status, map[string]string{"error": code})
+		return
+	}
+	h.writeArticle(w, r, http.StatusOK, updated)
+}
+
+func containsString(slice []string, item string) bool {
+	for _, value := range slice {
+		if value == item {
+			return true
+		}
+	}
+	return false
 }
 
 func (h *ArticleHandler) ToggleCommentVote(w http.ResponseWriter, r *http.Request) {

@@ -1,6 +1,9 @@
 .article-page {
 	font-family: "Onest", system-ui, sans-serif;
 }
+.article-page h1 {
+	overflow-wrap: anywhere;
+}
 .article-author {
 	display: flex;
 	align-items: flex-start;

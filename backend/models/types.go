@@ -49,6 +49,7 @@ type Article struct {
 	AuthorID       string            `json:"authorId"`
 	CommunityID    *string           `json:"communityId,omitempty"`
 	Audience       string            `json:"audience,omitempty"`
+	Status         string            `json:"status,omitempty"`
 	Tag            string            `json:"tag,omitempty"`
 	Title          string            `json:"title"`
 	Preview        string            `json:"preview"`
@@ -70,6 +71,7 @@ type Community struct {
 	Description    string   `json:"description"`
 	AboutShort     string   `json:"aboutShort"`
 	CoverURL       string   `json:"coverUrl"`
+	AvatarURL      string   `json:"avatarUrl"`
 	CreatorID      string   `json:"creatorId"`
 	AdminIDs       []string `json:"adminIds"`
 	MemberIDs      []string `json:"memberIds"`
@@ -129,11 +131,26 @@ type CreateCommunityInput struct {
 	Name        string `json:"name"`
 	AboutShort  string `json:"aboutShort"`
 	Description string `json:"description"`
+	CoverURL    string `json:"coverUrl"`
+	AvatarURL   string `json:"avatarUrl"`
+}
+
+type UpdateCommunityInput struct {
+	Name        *string `json:"name,omitempty"`
+	AboutShort  *string `json:"aboutShort,omitempty"`
+	Description *string `json:"description,omitempty"`
+	CoverURL    *string `json:"coverUrl,omitempty"`
+	AvatarURL   *string `json:"avatarUrl,omitempty"`
+}
+
+type ModerateArticleInput struct {
+	Status string `json:"status"`
 }
 
 type CreateArticleInput struct {
 	CommunityID *string        `json:"communityId,omitempty"`
 	Audience    string         `json:"audience,omitempty"`
+	Status      string         `json:"status,omitempty"`
 	Tag         string         `json:"tag,omitempty"`
 	Title       string         `json:"title"`
 	Preview     string         `json:"preview"`
@@ -144,6 +161,7 @@ type UpdateArticleInput struct {
 	Title    *string         `json:"title,omitempty"`
 	Preview  *string         `json:"preview,omitempty"`
 	Audience *string         `json:"audience,omitempty"`
+	Status   *string         `json:"status,omitempty"`
 	Tag      *string         `json:"tag,omitempty"`
 	Blocks   *[]ArticleBlock `json:"blocks,omitempty"`
 }
@@ -183,6 +201,9 @@ func NewID() string {
 func NormalizeArticle(a *Article) {
 	if a.Audience == "" {
 		a.Audience = "public"
+	}
+	if a.Status == "" {
+		a.Status = "published"
 	}
 	if a.Reactions == nil {
 		a.Reactions = []ArticleReaction{}

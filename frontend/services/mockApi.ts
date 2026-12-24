@@ -1,6 +1,6 @@
 import type { Article, Community, LeaderboardEntry, RegisterInput, User } from "../types";
 
-const STORAGE_PREFIX = "new-north:mock:v10:";
+const STORAGE_PREFIX = "new-north:mock:v15:";
 const SESSION_KEY = `${STORAGE_PREFIX}session`;
 
 const USER_FIELDS: readonly (keyof User)[] = [
@@ -79,6 +79,7 @@ const seedUsers: User[] = [
 	{
 		id: "u1",
 		telegramHandle: "admin_north",
+		nickname: "admin_north",
 		fullName: "Ayaan North",
 		avatarUrl: "/mocks/avatar-ayaan.jpg",
 		bannerUrl: "/mocks/cover-ayaan.jpg",
@@ -97,6 +98,7 @@ const seedUsers: User[] = [
 	{
 		id: "u2",
 		telegramHandle: "lena_dev",
+		nickname: "lena_dev",
 		fullName: "Лена Петрова",
 		avatarUrl: "/mocks/avatar-lena.jpg",
 		bannerUrl: "/mocks/cover-lena.jpg",
@@ -105,7 +107,7 @@ const seedUsers: User[] = [
 		bio: "Фронтенд и горы. Пишу о коде и путешествиях по Якутии.",
 		occupation: "Frontend-разработчик",
 		company: "Северная студия",
-		clubOffers: ["Открыт к общению", "Хочу дружить", "Могу показать офис"],
+		clubOffers: ["Открыт к общению", "Хочу дружить", "Могу показать город"],
 		githubUrl: "https://github.com/lena-dev",
 		roles: ["Разработчик", "Люблю кофе"],
 		hobbies: ["Походы", "Книги"],
@@ -115,6 +117,7 @@ const seedUsers: User[] = [
 	{
 		id: "u3",
 		telegramHandle: "sardaana_design",
+		nickname: "sardaana_design",
 		fullName: "Сардана Алексеева",
 		avatarUrl: "/mocks/avatar-sardaana.jpg",
 		bannerUrl: "/mocks/cover-sardaana.jpg",
@@ -123,12 +126,175 @@ const seedUsers: User[] = [
 		bio: "Продуктовый дизайнер. Исследую локальные сообщества и понятные цифровые сервисы.",
 		occupation: "Продуктовый дизайнер",
 		company: "Freelance",
-		clubOffers: ["Готов помочь советом", "Готов выпить кофе", "Могу менторить"],
+		clubOffers: ["Готов помочь советом", "Готов выпить кофе", "Могу поменторить"],
 		githubUrl: "https://github.com/sardaana-design",
 		roles: ["Дизайнер", "Северянин"],
 		hobbies: ["Музыка", "Фотография", "Путешествия"],
 		links: ["https://sardaana.design"],
 		joinedAt: "2025-01-06T00:00:00Z",
+	},
+	{
+		id: "u4",
+		telegramHandle: "aysen_dev",
+		nickname: "aysen_dev",
+		fullName: "Айсен Николаев",
+		avatarUrl: "/mocks/avatar-ayaan.jpg",
+		bannerUrl: "/mocks/cover-ayaan.jpg",
+		country: "Россия",
+		city: "Якутск",
+		bio: "Backend-разработчик. Люблю Go, северные походы и настольные игры.",
+		occupation: "Backend-разработчик",
+		company: "Северный код",
+		clubOffers: ["Могу поменторить", "Готов выпить кофе"],
+		githubUrl: "https://github.com/aysen-dev",
+		roles: ["Трудоголик", "Сова", "Linux"],
+		hobbies: ["Пет-проекты", "Настолки", "Книги"],
+		links: ["https://github.com/aysen-dev"],
+		joinedAt: "2025-02-01T00:00:00Z",
+	},
+	{
+		id: "u5",
+		telegramHandle: "masha_pm",
+		nickname: "masha_pm",
+		fullName: "Мария Иванова",
+		avatarUrl: "/mocks/avatar-lena.jpg",
+		bannerUrl: "/mocks/cover-lena.jpg",
+		country: "Россия",
+		city: "Санкт-Петербург",
+		bio: "Продуктовый менеджер в Drivee. Люблю путешествия и хороший кофе.",
+		occupation: "Product manager",
+		company: "Drivee",
+		clubOffers: ["Могу показать город", "Открыт к общению"],
+		roles: ["Оптимист", "Трудоголик", "Люблю людей"],
+		hobbies: ["Путешествую", "Йога", "Музыка"],
+		links: ["https://t.me/masha_pm"],
+		joinedAt: "2025-02-10T00:00:00Z",
+	},
+	{
+		id: "u6",
+		telegramHandle: "alina_design",
+		nickname: "alina_design",
+		fullName: "Алина Ким",
+		avatarUrl: "/mocks/avatar-sardaana.jpg",
+		bannerUrl: "/mocks/cover-sardaana.jpg",
+		country: "Казахстан",
+		city: "Алматы",
+		bio: "Продуктовый дизайнер и фотограф. Ищу ментора и новые коллаборации.",
+		occupation: "Продуктовый дизайнер",
+		company: "Freelance",
+		clubOffers: ["Готов помочь советом", "Ищу ментора"],
+		roles: ["Экспериментатор", "Кофе", "Сова"],
+		hobbies: ["Фотографирую", "Аниме", "Танцы"],
+		links: ["https://alina.design"],
+		joinedAt: "2025-02-18T00:00:00Z",
+	},
+	{
+		id: "u7",
+		telegramHandle: "timur_go",
+		nickname: "timur_go",
+		fullName: "Тимур Соколов",
+		avatarUrl: "/mocks/avatar-placeholder.jpg",
+		bannerUrl: "/mocks/cover-placeholder.jpg",
+		country: "Россия",
+		city: "Москва",
+		bio: "Go-разработчик в Яндексе. Пишу код, катаюсь на велосипеде и смотрю в космос.",
+		occupation: "Go-разработчик",
+		company: "Яндекс",
+		clubOffers: ["Могу показать город", "Хочу дружить"],
+		roles: ["Циник", "Пиво", "Linux"],
+		hobbies: ["Велосипед", "Космос", "stonks"],
+		links: ["https://github.com/timur-go"],
+		joinedAt: "2025-03-02T00:00:00Z",
+	},
+	{
+		id: "u8",
+		telegramHandle: "sardana_art",
+		nickname: "sardana_art",
+		fullName: "Сардана Егорова",
+		avatarUrl: "/mocks/avatar-sardaana.jpg",
+		bannerUrl: "/mocks/cover-sardaana.jpg",
+		country: "Россия",
+		city: "Владивосток",
+		bio: "Иллюстратор. Рисую Север, пью чай и пишу маленькие истории.",
+		occupation: "Иллюстратор",
+		company: "Студия «Восток»",
+		clubOffers: ["Открыт к общению", "Готов выпить кофе"],
+		roles: ["Люблю уединение", "Котики", "Чай"],
+		hobbies: ["Пишу", "Фотографирую", "Книги"],
+		links: ["https://t.me/sardana_art"],
+		joinedAt: "2025-03-11T00:00:00Z",
+	},
+	{
+		id: "u9",
+		telegramHandle: "dmitry_dev",
+		nickname: "dmitry_dev",
+		fullName: "Дмитрий Ли",
+		avatarUrl: "/mocks/avatar-ayaan.jpg",
+		bannerUrl: "/mocks/cover-ayaan.jpg",
+		country: "Германия",
+		city: "Берлин",
+		bio: "Frontend-разработчик на удалёнке. Учу языки и собираю гаджеты.",
+		occupation: "Frontend-разработчик",
+		company: "Remote",
+		clubOffers: ["Ищу ментора", "Готов помочь советом"],
+		roles: ["Пора валить", "Трудоголик", "Сова"],
+		hobbies: ["Гаджеты", "Языки", "Велосипед"],
+		links: ["https://github.com/dmitry-dev"],
+		joinedAt: "2025-03-20T00:00:00Z",
+	},
+	{
+		id: "u10",
+		telegramHandle: "aiti_petrova",
+		nickname: "aiti_petrova",
+		fullName: "Айталина Петрова",
+		avatarUrl: "/mocks/avatar-lena.jpg",
+		bannerUrl: "/mocks/cover-lena.jpg",
+		country: "США",
+		city: "Нью-Йорк",
+		bio: "Data analyst в Bloomberg. Бегаю по утрам и мечтаю вернуться на родину.",
+		occupation: "Data Analyst",
+		company: "Bloomberg",
+		clubOffers: ["Открыт к общению", "Хочу дружить"],
+		roles: ["Феминист*ка", "Люблю людей", "Здоровое питание"],
+		hobbies: ["Бегаю", "Йога", "Путешествую"],
+		links: ["https://www.linkedin.com/in/aiti-petrova/"],
+		joinedAt: "2025-04-01T00:00:00Z",
+	},
+	{
+		id: "u11",
+		telegramHandle: "erkin_b",
+		nickname: "erkin_b",
+		fullName: "Эркин Беков",
+		avatarUrl: "/mocks/avatar-placeholder.jpg",
+		bannerUrl: "/mocks/cover-placeholder.jpg",
+		country: "Турция",
+		city: "Стамбул",
+		bio: "Предприниматель, обжарщик кофе. Люблю яхты, машины и новые знакомства.",
+		occupation: "Предприниматель",
+		company: "Coffee Roasters",
+		clubOffers: ["Могу показать город", "Могу поменторить"],
+		roles: ["Свой бизнес", "Экспериментатор", "Кофе"],
+		hobbies: ["Путешествую", "Автомобили", "Яхты"],
+		links: ["https://t.me/erkin_b"],
+		joinedAt: "2025-04-12T00:00:00Z",
+	},
+	{
+		id: "u12",
+		telegramHandle: "naryyaana",
+		nickname: "naryyaana",
+		fullName: "Нарыйаана Слепцова",
+		avatarUrl: "/mocks/avatar-sardaana.jpg",
+		bannerUrl: "/mocks/cover-sardaana.jpg",
+		country: "Япония",
+		city: "Токио",
+		bio: "UX-исследователь в Rakuten. Люблю языки, танцы и разговоры о культуре.",
+		occupation: "UX-исследователь",
+		company: "Rakuten",
+		clubOffers: ["Готов помочь советом", "Хочу дружить"],
+		roles: ["Люблю уединение", "Люблю людей", "Веган"],
+		hobbies: ["Языки", "Книги", "Танцы"],
+		links: ["https://t.me/naryyaana"],
+		joinedAt: "2025-04-25T00:00:00Z",
 	},
 ];
 
@@ -139,6 +305,7 @@ const seedCommunities: Community[] = [
 		aboutShort: "Новости платформы, идеи и знакомства без шума.",
 		description: "Официальное сообщество платформы: новости, идеи и знакомства.",
 		coverUrl: "/mocks/community-new-north.jpg",
+		avatarUrl: "/home/community-new-north.svg",
 		creatorId: "u1",
 		adminIds: ["u1"],
 		memberIds: ["u1", "u2", "u3"],
@@ -151,6 +318,7 @@ const seedCommunities: Community[] = [
 		aboutShort: "Митапы, код и pet-проекты для разработчиков региона.",
 		description: "Разработчики, митапы и pet-проекты.",
 		coverUrl: "/mocks/community-dev.jpg",
+		avatarUrl: "/home/community-dev.svg",
 		creatorId: "u1",
 		adminIds: ["u1"],
 		memberIds: ["u1", "u2"],
@@ -163,11 +331,38 @@ const seedCommunities: Community[] = [
 		aboutShort: "Длинные тексты и размышления в спокойном темпе.",
 		description: "Длинные тексты без суеты.",
 		coverUrl: "/mocks/community-stories.jpg",
+		avatarUrl: "/home/community-stories.svg",
 		creatorId: "u2",
 		adminIds: ["u2"],
 		memberIds: ["u2", "u3"],
 		blockedUserIds: [],
 		createdAt: "2025-01-02T00:00:00Z",
+	},
+	{
+		id: "c4",
+		name: "Спорт и активный отдых",
+		aboutShort: "Бег, походы, велосипед и всё, что заряжает энергией.",
+		description: "Сообщество для тех, кто любит двигаться и пробовать новое.",
+		coverUrl: "/mocks/community-placeholder.jpg",
+		avatarUrl: "/mocks/community-placeholder.jpg",
+		creatorId: "u5",
+		adminIds: ["u5", "u8"],
+		memberIds: ["u5", "u8", "u10", "u1"],
+		blockedUserIds: [],
+		createdAt: "2025-01-03T00:00:00Z",
+	},
+	{
+		id: "c5",
+		name: "Кино и разговоры",
+		aboutShort: "Обсуждаем фильмы, сериалы и то, что осталось после просмотра.",
+		description: "Клуб для тех, кто любит смотреть кино и обсуждать его без спешки.",
+		coverUrl: "/mocks/community-placeholder.jpg",
+		avatarUrl: "/mocks/community-placeholder.jpg",
+		creatorId: "u7",
+		adminIds: ["u7"],
+		memberIds: ["u7", "u9", "u11"],
+		blockedUserIds: [],
+		createdAt: "2025-01-04T00:00:00Z",
 	},
 ];
 
@@ -731,6 +926,12 @@ function findArticle(id: string): Article {
 }
 
 function canViewArticle(article: Article, userId: string | null): boolean {
+	if (article.status === "pending" || article.status === "rejected") {
+		if (userId && article.authorId === userId) return true;
+		if (!userId || !article.communityId) return false;
+		const community = communities().find((item) => item.id === article.communityId);
+		return !!community && (community.creatorId === userId || community.adminIds.includes(userId));
+	}
 	if (article.audience !== "community_only") return true;
 	if (userId && article.authorId === userId) return true;
 	if (!article.communityId || !userId) return false;
@@ -894,7 +1095,11 @@ export const mockApi = {
 	getFeed: async (limit = 20, offset = 0) =>
 		paginate(
 			articles()
-				.filter((article) => article.audience !== "community_only")
+				.filter(
+					(article) =>
+						article.audience !== "community_only" &&
+						(article.status ?? "published") === "published",
+				)
 				.sort(byNewest)
 				.map(withBookmarks),
 			limit,
@@ -916,7 +1121,12 @@ export const mockApi = {
 		const viewerId = getSessionUser()?.id ?? null;
 		return paginate(
 			articles()
-				.filter((article) => article.authorId === userId && canViewArticle(article, viewerId))
+				.filter(
+					(article) =>
+						article.authorId === userId &&
+						(article.status ?? "published") === "published" &&
+						canViewArticle(article, viewerId),
+				)
 				.sort(byNewest)
 				.map(withBookmarks),
 			limit,
@@ -928,7 +1138,10 @@ export const mockApi = {
 		return paginate(
 			articles()
 				.filter(
-					(article) => article.communityId === communityId && canViewArticle(article, viewerId),
+					(article) =>
+						article.communityId === communityId &&
+						(article.status ?? "published") === "published" &&
+						canViewArticle(article, viewerId),
 				)
 				.sort(byNewest)
 				.map(withBookmarks),
@@ -937,13 +1150,25 @@ export const mockApi = {
 		);
 	},
 	saveArticle: async (article: Article) => {
+		const currentUser = requireSession();
 		const allArticles = articles();
 		const index = allArticles.findIndex((item) => item.id === article.id);
-		const saved = publicFields(article, ARTICLE_FIELDS);
+		const existing = index >= 0 ? allArticles[index] : undefined;
+		const saved = publicFields(article, ARTICLE_FIELDS) as Article;
+		let status: Article["status"] = "published";
+		if (saved.communityId) {
+			const community = communities().find((item) => item.id === saved.communityId);
+			const isModerator =
+				!!community &&
+				(community.creatorId === currentUser.id || community.adminIds.includes(currentUser.id));
+			status = isModerator ? (existing?.status ?? "published") : "pending";
+			if (status === "rejected") status = "pending";
+		}
+		saved.status = status;
 		if (index >= 0) allArticles[index] = clone(saved);
 		else allArticles.unshift(clone(saved));
 		write("articles", allArticles);
-		return withBookmarks(article);
+		return withBookmarks(saved);
 	},
 	deleteArticle: async (id: string) => {
 		const saved = bookmarks();
@@ -1046,7 +1271,13 @@ export const mockApi = {
 		return clone(community);
 	},
 	createCommunity: async (
-		data: { name: string; description: string; aboutShort?: string },
+		data: {
+			name: string;
+			description: string;
+			aboutShort?: string;
+			coverUrl?: string;
+			avatarUrl?: string;
+		},
 		creator?: User,
 	) => {
 		const currentUser = creator ?? requireSession();
@@ -1055,7 +1286,8 @@ export const mockApi = {
 			name: data.name,
 			description: data.description,
 			aboutShort: data.aboutShort ?? data.description.slice(0, 100),
-			coverUrl: "/mocks/community-placeholder.jpg",
+			coverUrl: data.coverUrl || "/mocks/community-placeholder.jpg",
+			avatarUrl: data.avatarUrl || "/mocks/community-placeholder.jpg",
 			creatorId: currentUser.id,
 			adminIds: [currentUser.id],
 			memberIds: [currentUser.id],
@@ -1116,6 +1348,70 @@ export const mockApi = {
 		community.adminIds = community.adminIds.filter((item) => item !== userId);
 		write("communities", allCommunities);
 		return { ok: true };
+	},
+	updateCommunity: async (
+		id: string,
+		data: {
+			name?: string;
+			aboutShort?: string;
+			description?: string;
+			coverUrl?: string;
+			avatarUrl?: string;
+		},
+	) => {
+		const currentUser = requireSession();
+		const allCommunities = communities();
+		const index = allCommunities.findIndex((community) => community.id === id);
+		if (index < 0) throw new Error("Сообщество не найдено");
+		const community = allCommunities[index];
+		if (community.creatorId !== currentUser.id && !community.adminIds.includes(currentUser.id)) {
+			throw new Error("forbidden");
+		}
+		const updated: Community = {
+			...community,
+			...(data.name !== undefined ? { name: data.name.trim() || community.name } : {}),
+			...(data.aboutShort !== undefined ? { aboutShort: data.aboutShort.trim() } : {}),
+			...(data.description !== undefined ? { description: data.description.trim() } : {}),
+			...(data.coverUrl !== undefined && data.coverUrl ? { coverUrl: data.coverUrl } : {}),
+			...(data.avatarUrl !== undefined && data.avatarUrl ? { avatarUrl: data.avatarUrl } : {}),
+		};
+		allCommunities[index] = updated;
+		write("communities", allCommunities);
+		return clone(updated);
+	},
+	getPendingCommunityArticles: async (communityId: string) => {
+		const currentUser = requireSession();
+		const community = communities().find((item) => item.id === communityId);
+		if (!community) throw new Error("Сообщество не найдено");
+		if (community.creatorId !== currentUser.id && !community.adminIds.includes(currentUser.id)) {
+			throw new Error("forbidden");
+		}
+		return {
+			items: clone(
+				articles()
+					.filter((article) => article.communityId === communityId && article.status === "pending")
+					.sort(byNewest),
+			),
+			hasMore: false,
+		};
+	},
+	moderateArticle: async (articleId: string, status: "published" | "rejected") => {
+		const currentUser = requireSession();
+		const allArticles = articles();
+		const index = allArticles.findIndex((article) => article.id === articleId);
+		if (index < 0) throw new Error("Статья не найдена");
+		const article = allArticles[index];
+		if (!article.communityId) throw new Error("forbidden");
+		const community = communities().find((item) => item.id === article.communityId);
+		if (
+			!community ||
+			(community.creatorId !== currentUser.id && !community.adminIds.includes(currentUser.id))
+		) {
+			throw new Error("forbidden");
+		}
+		allArticles[index] = { ...article, status };
+		write("articles", allArticles);
+		return withBookmarks(allArticles[index]);
 	},
 	getCommunitiesForMember: async (userId: string) =>
 		clone(communities().filter((community) => community.memberIds.includes(userId))),

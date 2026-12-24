@@ -6,8 +6,11 @@ const COMMUNITY_ICONS: Record<string, string> = {
 	"/mocks/community-stories.jpg": "/home/community-stories.svg",
 };
 
-export function getCommunityIcon(community: Pick<Community, "coverUrl">): string {
+export function getCommunityIcon(community: Pick<Community, "coverUrl" | "avatarUrl">): string {
 	return (
-		COMMUNITY_ICONS[community.coverUrl] || community.coverUrl || "/home/community-new-north.svg"
+		community.avatarUrl?.trim() ||
+		COMMUNITY_ICONS[community.coverUrl] ||
+		community.coverUrl ||
+		"/home/community-new-north.svg"
 	);
 }

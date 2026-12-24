@@ -57,6 +57,8 @@ export interface Article {
 	communityId?: string;
 	/** По умолчанию public */
 	audience?: ArticleAudience;
+	/** Модерация постов в сообществах: pending → published/rejected */
+	status?: "published" | "pending" | "rejected";
 	/** Тег короткого поста: вопрос или «ищу» */
 	tag?: ShortPostTag;
 	title: string;
@@ -87,6 +89,7 @@ export interface Community {
 	/** Кратко о клубе — для карточки и списков (пишет админ при создании/редактировании) */
 	aboutShort: string;
 	coverUrl: string;
+	avatarUrl?: string;
 	creatorId: string;
 	adminIds: string[];
 	memberIds: string[];

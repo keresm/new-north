@@ -2,14 +2,18 @@ import { Loader2, PenTool } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import CommunityFormModal, {
+	type CommunityFormValues,
+} from "../components/community/CommunityFormModal";
 import FeedPost from "../components/feed/FeedPost";
 import FollowButton from "../components/ui/FollowButton";
 import InfiniteScrollSentinel from "../components/ui/InfiniteScrollSentinel";
 import { useToast } from "../components/ui/ToastProvider";
 import { useInfiniteArticles } from "../hooks/useInfiniteArticles";
 import { api } from "../services/api";
-import type { Community, User as UserType } from "../types";
+import type { Article as ArticleType, Community, User as UserType } from "../types";
 import { getCommunityIcon } from "../utils/community";
+import { getArticlePlainText, getPostFormat } from "../utils/postFormat";
 import { ruCount } from "../utils/profile";
 import "./CommunityView.css";
 
@@ -24,6 +28,9 @@ const CommunityView: React.FC<Props> = ({ currentUser }) => {
 	const [users, setUsers] = useState<UserType[]>([]);
 	const [loadError, setLoadError] = useState(false);
 	const [joinPending, setJoinPending] = useState(false);
+	const [editOpen, setEditOpen] = useState(false);
+	const [pendingArticles, setPendingArticles] = useState<ArticleType[]>([]);
+	const [moderatingId, setModeratingId] = useState<string | null>(null);
 	const toast = useToast();
 
 	const fetchArticles = useCallback(
@@ -42,6 +49,19 @@ const CommunityView: React.FC<Props> = ({ currentUser }) => {
 		setArticles,
 	} = useInfiniteArticles(id ?? "", fetchArticles);
 
+	const loadPending = useCallback(async () => {
+		if (!id || !currentUser) {
+			setPendingArticles([]);
+			return;
+		}
+		try {
+			const page = await api.getPendingCommunityArticles(id);
+			setPendingArticles(page.items ?? []);
+		} catch {
+			setPendingArticles([]);
+		}
+	}, [id, currentUser]);
+
 	const refresh = useCallback(async () => {
 		if (!id) return;
 		setLoadError(false);
@@ -54,6 +74,11 @@ const CommunityView: React.FC<Props> = ({ currentUser }) => {
 		}
 	}, [id]);
 
+	const refreshPage = useCallback(async () => {
+		await refresh();
+		await loadPending();
+	}, [refresh, loadPending]);
+
 	const refreshAll = useCallback(async () => {
 		await Promise.all([refresh(), reloadArticles()]);
 	}, [refresh, reloadArticles]);
@@ -62,8 +87,9 @@ const CommunityView: React.FC<Props> = ({ currentUser }) => {
 		window.scrollTo(0, 0);
 		setCommunity(null);
 		setLoadError(false);
-		void refresh();
-	}, [refresh]);
+		setPendingArticles([]);
+		void refreshPage();
+	}, [refreshPage]);
 
 	const handleJoin = async () => {
 		if (!currentUser || !community || joinPending) return;
@@ -139,6 +165,28 @@ const CommunityView: React.FC<Props> = ({ currentUser }) => {
 			toast.error("Не удалось заблокировать участника. Попробуйте ещё раз.");
 		}
 		await refreshAll();
+	};
+
+	const handleModerate = async (articleId: string, status: "published" | "rejected") => {
+		if (!currentUser || moderatingId) return;
+		setModeratingId(articleId);
+		try {
+			await api.moderateArticle(articleId, status);
+			toast.success(status === "published" ? "Пост опубликован" : "Пост отклонён");
+			await Promise.all([reloadArticles(), loadPending()]);
+		} catch {
+			toast.error("Не удалось изменить статус поста. Попробуйте ещё раз.");
+		} finally {
+			setModeratingId(null);
+		}
+	};
+
+	const handleEditSubmit = async (values: CommunityFormValues) => {
+		if (!community) return;
+		const updated = await api.updateCommunity(community.id, values);
+		setCommunity(updated);
+		setEditOpen(false);
+		toast.success("Сообщество обновлено");
 	};
 
 	const handleJoinClick = () => {
@@ -223,6 +271,11 @@ const CommunityView: React.FC<Props> = ({ currentUser }) => {
 							<img src={getCommunityIcon(community)} alt="" />
 						</div>
 						<div className="community-card__actions">
+							{isModerator && (
+								<button type="button" className="community-write" onClick={() => setEditOpen(true)}>
+									Редактировать
+								</button>
+							)}
 							{!isMember && (
 								<FollowButton active={false} pending={joinPending} onClick={handleJoinClick} />
 							)}
@@ -235,7 +288,11 @@ const CommunityView: React.FC<Props> = ({ currentUser }) => {
 						</h1>
 						{shortDescription && <p className="community-card__description">{shortDescription}</p>}
 						<div className="community-card__meta">
-							<div className="community-readers">
+							<Link
+								to={`/community/${community.id}/members`}
+								className="community-readers"
+								title="Список участников"
+							>
 								{memberUsers.length > 0 && (
 									<span className="community-readers__faces" aria-hidden="true">
 										{memberUsers.map((member) => (
@@ -248,9 +305,9 @@ const CommunityView: React.FC<Props> = ({ currentUser }) => {
 									</span>
 								)}
 								<span>
-									{ruCount(community.memberIds.length, ["подписчик", "подписчика", "подписчиков"])}
+									{ruCount(community.memberIds.length, ["читатель", "читателя", "читателей"])}
 								</span>
-							</div>
+							</Link>
 						</div>
 					</div>
 				</section>
@@ -288,6 +345,74 @@ const CommunityView: React.FC<Props> = ({ currentUser }) => {
 						/>
 					</div>
 				</section>
+
+				{isModerator && (
+					<section className="community-pending">
+						<h2>
+							Предложенные посты
+							{pendingArticles.length > 0 && (
+								<span className="community-pending__count">{pendingArticles.length}</span>
+							)}
+						</h2>
+						<p className="community-pending__hint">
+							Посты участников, которые ждут вашего одобрения. После публикации они появятся на
+							странице сообщества.
+						</p>
+						{pendingArticles.length === 0 ? (
+							<p className="community-pending__empty">Постов на модерации пока нет.</p>
+						) : (
+							<ul className="community-pending__list">
+								{pendingArticles.map((article) => {
+									const author = users.find((user) => user.id === article.authorId);
+									const format = getPostFormat(article);
+									const text = getArticlePlainText(article).trim();
+									return (
+										<li key={article.id} className="community-pending__item">
+											<div className="community-pending__meta">
+												{author && (
+													<Link to={`/profile/${author.id}`} className="community-pending__author">
+														@{author.telegramHandle}
+													</Link>
+												)}
+												{format === "long" && <span className="nn-tag nn-tag--post">📝 Пост</span>}
+												{format === "short" && article.tag === "question" && (
+													<span className="nn-tag nn-tag--question">❓ Вопрос</span>
+												)}
+												{format === "short" && article.tag === "looking" && (
+													<span className="nn-tag nn-tag--looking">🔎 Ищу</span>
+												)}
+											</div>
+											{article.title.trim() && (
+												<p className="community-pending__title">{article.title}</p>
+											)}
+											<p className="community-pending__text">
+												{text.length > 260 ? `${text.slice(0, 260)}…` : text}
+											</p>
+											<div className="community-pending__actions">
+												<button
+													type="button"
+													className="community-pending__approve"
+													disabled={moderatingId === article.id}
+													onClick={() => void handleModerate(article.id, "published")}
+												>
+													Опубликовать
+												</button>
+												<button
+													type="button"
+													className="community-pending__reject"
+													disabled={moderatingId === article.id}
+													onClick={() => void handleModerate(article.id, "rejected")}
+												>
+													Отклонить
+												</button>
+											</div>
+										</li>
+									);
+								})}
+							</ul>
+						)}
+					</section>
+				)}
 
 				{isModerator && (
 					<section className="community-moderation">
@@ -341,6 +466,20 @@ const CommunityView: React.FC<Props> = ({ currentUser }) => {
 					</section>
 				)}
 			</div>
+			{editOpen && community && (
+				<CommunityFormModal
+					mode="edit"
+					initial={{
+						name: community.name,
+						aboutShort: community.aboutShort,
+						description: community.description,
+						coverUrl: community.coverUrl,
+						avatarUrl: community.avatarUrl ?? "",
+					}}
+					onClose={() => setEditOpen(false)}
+					onSubmit={handleEditSubmit}
+				/>
+			)}
 		</div>
 	);
 };

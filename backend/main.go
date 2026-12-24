@@ -106,6 +106,7 @@ func main() {
 	r.With(authMiddleware).Put("/api/articles/{id}", articleH.UpdateArticle)
 	r.With(authMiddleware).Delete("/api/articles/{id}", articleH.DeleteArticle)
 	r.With(authMiddleware).Post("/api/articles/{id}/comments", articleH.AddComment)
+	r.With(authMiddleware).Post("/api/articles/{id}/moderate", articleH.ModerateArticle)
 	r.With(authMiddleware).Post("/api/articles/{id}/comments/{commentId}/vote", articleH.ToggleCommentVote)
 	r.With(authMiddleware).Post("/api/articles/{id}/reactions", articleH.ToggleReaction)
 	r.With(authMiddleware).Put("/api/articles/{id}/bookmark", articleH.SetBookmark)
@@ -119,11 +120,13 @@ func main() {
 	r.With(authMiddleware).Post("/api/communities", communityH.Create)
 	r.Get("/api/communities/{id}", communityH.Get)
 	r.Get("/api/communities/{id}/members", communityH.GetMembers)
+	r.With(authMiddleware).Patch("/api/communities/{id}", communityH.Update)
 	r.With(authMiddleware).Post("/api/communities/{id}/join", communityH.Join)
 	r.With(authMiddleware).Post("/api/communities/{id}/leave", communityH.Leave)
 	r.With(authMiddleware).Post("/api/communities/{id}/promote", communityH.Promote)
 	r.With(authMiddleware).Post("/api/communities/{id}/block", communityH.Block)
 	r.With(authMiddleware).Get("/api/communities/my", communityH.MyCommunities)
+	r.With(authMiddleware).Get("/api/communities/{id}/pending-articles", articleH.PendingByCommunity)
 
 	// Health check
 	r.Get("/api/health", func(w http.ResponseWriter, r *http.Request) {

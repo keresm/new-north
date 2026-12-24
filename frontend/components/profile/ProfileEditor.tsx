@@ -1,7 +1,13 @@
 import { Check, Loader2, Save } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { RegisterInput, User } from "../../types";
-import { CLUB_OFFER_OPTIONS, HOBBY_OPTIONS, ROLE_OPTIONS } from "../../utils/profile";
+import {
+	CLUB_OFFER_OPTIONS,
+	HOBBY_OPTIONS,
+	OFFER_COLORS,
+	OFFER_EMOJI,
+	ROLE_OPTIONS,
+} from "../../utils/profile";
 import Button from "../ui/Button";
 import CountryCombobox from "../ui/CountryCombobox";
 import Input from "../ui/Input";
@@ -314,10 +320,21 @@ export default function ProfileEditor({
 												: [...values.clubOffers, offer],
 										)
 									}
-									className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-4 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 ${selected ? "border-north-800 bg-north-800 text-white" : "border-north-200 bg-white text-north-700 hover:bg-north-50"}`}
+									className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-4 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 ${selected ? "border-transparent text-white" : "border-[#7b8499] bg-white text-[#3c4a63] hover:border-north-700 hover:bg-north-50"}`}
+									style={
+										selected && OFFER_COLORS[offer]
+											? {
+													backgroundColor: OFFER_COLORS[offer].bg,
+													color: OFFER_COLORS[offer].color,
+												}
+											: undefined
+									}
 								>
-									{selected && <Check size={16} aria-hidden="true" className="shrink-0" />}
+									<span aria-hidden="true" className="shrink-0">
+										{OFFER_EMOJI[offer] ?? "✨"}
+									</span>
 									<span className="break-words">{offer}</span>
+									{selected && <Check size={16} aria-hidden="true" className="shrink-0" />}
 								</button>
 							);
 						})}

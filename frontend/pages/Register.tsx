@@ -12,6 +12,7 @@ import {
 	CLUB_OFFER_OPTIONS,
 	HOBBY_EMOJI,
 	HOBBY_OPTIONS,
+	OFFER_COLORS,
 	OFFER_EMOJI,
 	ROLE_EMOJI,
 	ROLE_OPTIONS,
@@ -563,9 +564,17 @@ const Register: React.FC<Props> = ({ onLogin }) => {
 											onClick={() => toggleOption("clubOffers", offer)}
 											className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 ${
 												selected
-													? "border-north-800 bg-north-800 text-white shadow-sm"
-													: "border-north-200 bg-white text-north-700 hover:border-north-400 hover:bg-north-50"
+													? "border-transparent text-white shadow-sm"
+													: "border-[#7b8499] bg-white text-[#3c4a63] hover:border-north-700 hover:bg-north-50"
 											}`}
+											style={
+												selected && OFFER_COLORS[offer]
+													? {
+															backgroundColor: OFFER_COLORS[offer].bg,
+															color: OFFER_COLORS[offer].color,
+														}
+													: undefined
+											}
 										>
 											<span aria-hidden="true">{OFFER_EMOJI[offer] ?? "✨"}</span>
 											{offer}

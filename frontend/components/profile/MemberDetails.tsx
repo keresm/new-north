@@ -1,6 +1,6 @@
 import type { Community, User } from "../../types";
 import { getCommunityIcon } from "../../utils/community";
-import { HOBBY_EMOJI, OFFER_EMOJI, ROLE_EMOJI } from "../../utils/profile";
+import { HOBBY_EMOJI, OFFER_COLORS, OFFER_EMOJI, ROLE_EMOJI } from "../../utils/profile";
 import CommunityPostBadge from "../ui/CommunityPostBadge";
 
 const TONES = ["peach", "blue", "rose", "lime", "mint", "lilac", "yellow", "sand"];
@@ -33,17 +33,32 @@ function Bio({ text }: { text: string }) {
 	);
 }
 
-function ChipList({ items, emojiMap }: { items: string[]; emojiMap: Record<string, string> }) {
+function ChipList({
+	items,
+	emojiMap,
+	colorMap,
+}: {
+	items: string[];
+	emojiMap: Record<string, string>;
+	colorMap?: Record<string, { bg: string; color: string }>;
+}) {
 	return (
 		<ul className="profile-chips">
-			{items.map((item) => (
-				<li key={item} className={`profile-chip profile-chip--${toneFor(item)}`}>
-					<span className="profile-chip__emoji" aria-hidden="true">
-						{emojiMap[item] ?? "✨"}
-					</span>
-					{item}
-				</li>
-			))}
+			{items.map((item) => {
+				const color = colorMap?.[item];
+				return (
+					<li
+						key={item}
+						className={`profile-chip profile-chip--${toneFor(item)}`}
+						style={color ? { backgroundColor: color.bg, color: color.color } : undefined}
+					>
+						<span className="profile-chip__emoji" aria-hidden="true">
+							{emojiMap[item] ?? "✨"}
+						</span>
+						{item}
+					</li>
+				);
+			})}
 		</ul>
 	);
 }
@@ -103,7 +118,9 @@ export default function MemberDetails({
 						<div className="profile-about__row">
 							<dt>Для сообщества я</dt>
 							<dd>
-								{offers.length > 0 && <ChipList items={offers} emojiMap={OFFER_EMOJI} />}
+								{offers.length > 0 && (
+									<ChipList items={offers} emojiMap={OFFER_EMOJI} colorMap={OFFER_COLORS} />
+								)}
 								{aboutClub && <p className="profile-note">{aboutClub}</p>}
 							</dd>
 						</div>

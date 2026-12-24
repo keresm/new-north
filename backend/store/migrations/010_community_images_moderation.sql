@@ -1,0 +1,5 @@
+ALTER TABLE communities
+    ADD COLUMN IF NOT EXISTS avatar_url TEXT NOT NULL DEFAULT '';
+
+ALTER TABLE articles
+    ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'published';

@@ -118,12 +118,39 @@ const httpApi = {
 	getCommunityById: (id: string) => request<Community>(`/communities/${id}`),
 
 	createCommunity: (
-		data: { name: string; description: string; aboutShort?: string },
+		data: {
+			name: string;
+			description: string;
+			aboutShort?: string;
+			coverUrl?: string;
+			avatarUrl?: string;
+		},
 		_creator?: User,
 	) =>
 		request<Community>("/communities", {
 			method: "POST",
 			body: JSON.stringify(data),
+		}),
+	updateCommunity: (
+		id: string,
+		data: {
+			name?: string;
+			aboutShort?: string;
+			description?: string;
+			coverUrl?: string;
+			avatarUrl?: string;
+		},
+	) =>
+		request<Community>(`/communities/${id}`, {
+			method: "PATCH",
+			body: JSON.stringify(data),
+		}),
+	getPendingCommunityArticles: (id: string) =>
+		request<ArticlePage>(`/communities/${id}/pending-articles`),
+	moderateArticle: (articleId: string, status: "published" | "rejected") =>
+		request<Article>(`/articles/${articleId}/moderate`, {
+			method: "POST",
+			body: JSON.stringify({ status }),
 		}),
 
 	getCommunityMembers: (id: string) => request<User[]>(`/communities/${id}/members`),
@@ -237,6 +264,7 @@ const READ_METHODS = new Set([
 	"getCommunityMembers",
 	"getCommunitiesForMember",
 	"getCommunityArticles",
+	"getPendingCommunityArticles",
 	"getUserArticles",
 	"getAuthorsLeaderboard",
 	"getCommunitiesByMemberCount",

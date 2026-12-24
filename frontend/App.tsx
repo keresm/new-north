@@ -20,6 +20,7 @@ import Editor from "./pages/Editor";
 import Feed from "./pages/Feed";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
+import People from "./pages/People";
 import Profile from "./pages/Profile";
 import Register from "./pages/Register";
 import { api } from "./services/api";
@@ -111,7 +112,7 @@ function AppShell({
 						path="/community/:id/members"
 						element={
 							<ProtectedRoute user={user}>
-								<CommunityMembers />
+								{user ? <CommunityMembers currentUser={user} /> : null}
 							</ProtectedRoute>
 						}
 					/>
@@ -125,7 +126,11 @@ function AppShell({
 					/>
 					<Route
 						path="/people"
-						element={user ? <Navigate to="/authors" replace /> : <Navigate to="/" replace />}
+						element={
+							<ProtectedRoute user={user}>
+								{user ? <People currentUser={user} /> : null}
+							</ProtectedRoute>
+						}
 					/>
 					<Route
 						path="/write"
