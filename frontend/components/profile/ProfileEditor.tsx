@@ -1,16 +1,11 @@
-import { Check, Loader2, Save } from "lucide-react";
+import { Loader2, Save } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { RegisterInput, User } from "../../types";
-import {
-	CLUB_OFFER_OPTIONS,
-	HOBBY_OPTIONS,
-	OFFER_COLORS,
-	OFFER_EMOJI,
-	ROLE_OPTIONS,
-} from "../../utils/profile";
+import { CLUB_OFFER_OPTIONS, HOBBY_OPTIONS, ROLE_OPTIONS } from "../../utils/profile";
 import Button from "../ui/Button";
 import CountryCombobox from "../ui/CountryCombobox";
 import Input from "../ui/Input";
+import { TagPicker } from "./ProfileTags";
 
 export const PROFILE_FORM_ID = "profile-edit-form";
 
@@ -34,7 +29,12 @@ export default function ProfileEditor({
 	onCancel: () => void;
 }) {
 	const [values, setValues] = useState<
-		RegisterInput & { githubUrl: string; roles: string[]; hobbies: string[] }
+		RegisterInput & {
+			githubUrl: string;
+			roles: string[];
+			hobbies: string[];
+			showTelegram: boolean;
+		}
 	>({
 		fullName: user.fullName,
 		nickname: user.nickname ?? "",
@@ -50,6 +50,7 @@ export default function ProfileEditor({
 		githubUrl: user.githubUrl ?? "",
 		roles: [...(user.roles ?? [])],
 		hobbies: [...(user.hobbies ?? [])],
+		showTelegram: user.showTelegram !== false,
 	});
 	const [linksText, setLinksText] = useState((user.links ?? []).join("\n"));
 	const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -149,24 +150,27 @@ export default function ProfileEditor({
 							className="min-h-11"
 							placeholder="aiana"
 						/>
-						<Input
-							label="Telegram *"
-							required
-							autoComplete="username"
-							value={values.telegramHandle}
-							onChange={(e) => update("telegramHandle", e.target.value)}
-							error={fieldErrors.telegramHandle}
-							className="min-h-11"
-							placeholder="username"
-						/>
-						<Input
-							label="GitHub"
-							autoComplete="url"
-							value={values.githubUrl}
-							onChange={(e) => update("githubUrl", e.target.value)}
-							className="min-h-11"
-							placeholder="https://github.com/username"
-						/>
+						<div className="min-w-0">
+							<Input
+								label="Telegram *"
+								required
+								autoComplete="username"
+								value={values.telegramHandle}
+								onChange={(e) => update("telegramHandle", e.target.value)}
+								error={fieldErrors.telegramHandle}
+								className="min-h-11"
+								placeholder="username"
+							/>
+							<label className="-mt-3 mb-4 flex cursor-pointer items-center gap-1.5 text-xs text-north-600">
+								<input
+									type="checkbox"
+									checked={values.showTelegram}
+									onChange={(e) => update("showTelegram", e.target.checked)}
+									className="h-3.5 w-3.5 accent-[#2b50e6]"
+								/>
+								Показывать в профиле
+							</label>
+						</div>
 						<CountryCombobox
 							label="Страна"
 							value={values.country}
@@ -190,7 +194,7 @@ export default function ProfileEditor({
 						О себе
 					</h2>
 					<label htmlFor="edit-bio" className="mb-2 block text-sm font-medium text-north-600">
-						Био и ссылки
+						Интро
 					</label>
 					<textarea
 						id="edit-bio"
@@ -220,55 +224,23 @@ export default function ProfileEditor({
 					<div className="mt-5">
 						<p className="mb-2 text-sm font-medium text-north-600">Я</p>
 						<div className="flex flex-wrap gap-2">
-							{roleOptions.map((role) => {
-								const selected = values.roles.includes(role);
-								return (
-									<button
-										key={role}
-										type="button"
-										aria-pressed={selected}
-										onClick={() =>
-											update(
-												"roles",
-												selected
-													? values.roles.filter((item) => item !== role)
-													: [...values.roles, role],
-											)
-										}
-										className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-4 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 ${selected ? "border-north-800 bg-north-800 text-white" : "border-north-200 bg-white text-north-700 hover:bg-north-50"}`}
-									>
-										{selected && <Check size={16} aria-hidden="true" className="shrink-0" />}
-										<span className="break-words">{role}</span>
-									</button>
-								);
-							})}
+							<TagPicker
+								category="role"
+								options={roleOptions}
+								selected={values.roles}
+								onChange={(next) => update("roles", next)}
+							/>
 						</div>
 					</div>
 					<div className="mt-5">
 						<p className="mb-2 text-sm font-medium text-north-600">Хобби</p>
 						<div className="flex flex-wrap gap-2">
-							{hobbyOptions.map((hobby) => {
-								const selected = values.hobbies.includes(hobby);
-								return (
-									<button
-										key={hobby}
-										type="button"
-										aria-pressed={selected}
-										onClick={() =>
-											update(
-												"hobbies",
-												selected
-													? values.hobbies.filter((item) => item !== hobby)
-													: [...values.hobbies, hobby],
-											)
-										}
-										className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-4 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 ${selected ? "border-north-800 bg-north-800 text-white" : "border-north-200 bg-white text-north-700 hover:bg-north-50"}`}
-									>
-										{selected && <Check size={16} aria-hidden="true" className="shrink-0" />}
-										<span className="break-words">{hobby}</span>
-									</button>
-								);
-							})}
+							<TagPicker
+								category="hobby"
+								options={hobbyOptions}
+								selected={values.hobbies}
+								onChange={(next) => update("hobbies", next)}
+							/>
 						</div>
 					</div>
 				</section>
@@ -305,39 +277,12 @@ export default function ProfileEditor({
 					</h2>
 					<p className="mb-4 text-sm text-north-600">Выберите всё, что вам подходит.</p>
 					<div className="mb-5 flex flex-wrap gap-2">
-						{offerOptions.map((offer) => {
-							const selected = values.clubOffers.includes(offer);
-							return (
-								<button
-									key={offer}
-									type="button"
-									aria-pressed={selected}
-									onClick={() =>
-										update(
-											"clubOffers",
-											selected
-												? values.clubOffers.filter((item) => item !== offer)
-												: [...values.clubOffers, offer],
-										)
-									}
-									className={`inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border px-4 py-2 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 ${selected ? "border-transparent text-white" : "border-[#7b8499] bg-white text-[#3c4a63] hover:border-north-700 hover:bg-north-50"}`}
-									style={
-										selected && OFFER_COLORS[offer]
-											? {
-													backgroundColor: OFFER_COLORS[offer].bg,
-													color: OFFER_COLORS[offer].color,
-												}
-											: undefined
-									}
-								>
-									<span aria-hidden="true" className="shrink-0">
-										{OFFER_EMOJI[offer] ?? "✨"}
-									</span>
-									<span className="break-words">{offer}</span>
-									{selected && <Check size={16} aria-hidden="true" className="shrink-0" />}
-								</button>
-							);
-						})}
+						<TagPicker
+							category="offer"
+							options={offerOptions}
+							selected={values.clubOffers}
+							onChange={(next) => update("clubOffers", next)}
+						/>
 					</div>
 					<label
 						htmlFor="edit-about-club"

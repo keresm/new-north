@@ -105,6 +105,9 @@ func (h *UserHandler) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 	if input.Links != nil {
 		user.Links = *input.Links
 	}
+	if input.ShowTelegram != nil {
+		user.ShowTelegram = *input.ShowTelegram
+	}
 	if input.AvatarURL != nil {
 		user.AvatarURL = *input.AvatarURL
 	}

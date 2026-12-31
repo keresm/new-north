@@ -20,6 +20,7 @@ type User struct {
 	Roles          []string `json:"roles"`
 	Hobbies        []string `json:"hobbies"`
 	Links          []string `json:"links"`
+	ShowTelegram   bool     `json:"showTelegram"`
 	JoinedAt       string   `json:"joinedAt"`
 }
 
@@ -125,6 +126,7 @@ type RegisterInput struct {
 	Roles          []string `json:"roles"`
 	Hobbies        []string `json:"hobbies"`
 	Links          []string `json:"links"`
+	ShowTelegram   *bool    `json:"showTelegram,omitempty"`
 }
 
 type CreateCommunityInput struct {
@@ -177,6 +179,7 @@ type UpdateProfileInput struct {
 	AboutClub      *string   `json:"aboutClub,omitempty"`
 	ClubOffers     *[]string `json:"clubOffers,omitempty"`
 	Links          *[]string `json:"links,omitempty"`
+	ShowTelegram   *bool     `json:"showTelegram,omitempty"`
 	GithubURL      *string   `json:"githubUrl,omitempty"`
 	Roles          *[]string `json:"roles,omitempty"`
 	Hobbies        *[]string `json:"hobbies,omitempty"`

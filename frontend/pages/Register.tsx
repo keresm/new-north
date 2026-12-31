@@ -1,22 +1,13 @@
-import { Check } from "lucide-react";
 import type React from "react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { TagPicker } from "../components/profile/ProfileTags";
 import Button from "../components/ui/Button";
 import CountryCombobox from "../components/ui/CountryCombobox";
 import Input from "../components/ui/Input";
 import { useToast } from "../components/ui/ToastProvider";
 import { api } from "../services/api";
 import type { User as UserType } from "../types";
-import {
-	CLUB_OFFER_OPTIONS,
-	HOBBY_EMOJI,
-	HOBBY_OPTIONS,
-	OFFER_COLORS,
-	OFFER_EMOJI,
-	ROLE_EMOJI,
-	ROLE_OPTIONS,
-} from "../utils/profile";
 
 type Props = { onLogin: (u: UserType) => void };
 type FormField =
@@ -48,6 +39,7 @@ type RegistrationForm = {
 	roles: string[];
 	hobbies: string[];
 	links: { id: string; value: string }[];
+	showTelegram: boolean;
 };
 
 const Section = ({
@@ -143,6 +135,7 @@ const Register: React.FC<Props> = ({ onLogin }) => {
 		roles: [],
 		hobbies: [],
 		links: [{ id: "link-1", value: "" }],
+		showTelegram: true,
 	});
 	const [authCode, setAuthCode] = useState("");
 	const [touched, setTouched] = useState<Record<FormField, boolean>>({
@@ -201,6 +194,7 @@ const Register: React.FC<Props> = ({ onLogin }) => {
 					!fieldErrors.fullName &&
 					!fieldErrors.avatar &&
 					!fieldErrors.banner &&
+					!fieldErrors.telegramHandle &&
 					!fieldErrors.country &&
 					!fieldErrors.city &&
 					!fieldErrors.bio &&
@@ -215,6 +209,7 @@ const Register: React.FC<Props> = ({ onLogin }) => {
 		else
 			setTouched((value) => ({
 				...value,
+				telegramHandle: true,
 				nickname: true,
 				fullName: true,
 				avatar: true,
@@ -255,6 +250,7 @@ const Register: React.FC<Props> = ({ onLogin }) => {
 				roles: formData.roles,
 				hobbies: formData.hobbies,
 				links: formData.links.map((link) => link.value.trim()).filter(Boolean),
+				showTelegram: formData.showTelegram,
 			});
 			localStorage.setItem("token", result.token);
 			onLogin(result.user);
@@ -291,14 +287,6 @@ const Register: React.FC<Props> = ({ onLogin }) => {
 		reader.onerror = () => toast.error("Не удалось прочитать изображение. Выберите файл ещё раз.");
 		reader.readAsDataURL(file);
 		input.value = "";
-	};
-
-	const toggleOption = (field: "clubOffers" | "roles" | "hobbies", value: string) => {
-		const selected = formData[field].includes(value);
-		updateForm(
-			field,
-			selected ? formData[field].filter((item) => item !== value) : [...formData[field], value],
-		);
 	};
 
 	const authHeader = (
@@ -499,6 +487,28 @@ const Register: React.FC<Props> = ({ onLogin }) => {
 								value={formData.fullName}
 								onChange={(event) => updateForm("fullName", event.target.value)}
 							/>
+							<div className="min-w-0">
+								<Input
+									label="Telegram"
+									placeholder="username"
+									required
+									autoComplete="username"
+									error={touched.telegramHandle ? fieldErrors.telegramHandle : undefined}
+									onBlur={() => setTouched((value) => ({ ...value, telegramHandle: true }))}
+									value={formData.telegramHandle}
+									onChange={(event) => updateForm("telegramHandle", event.target.value)}
+									className="min-h-11"
+								/>
+								<label className="-mt-3 mb-4 flex cursor-pointer items-center gap-1.5 text-xs text-north-600">
+									<input
+										type="checkbox"
+										checked={formData.showTelegram}
+										onChange={(event) => updateForm("showTelegram", event.target.checked)}
+										className="h-3.5 w-3.5 accent-[#2b50e6]"
+									/>
+									Показывать в профиле
+								</label>
+							</div>
 							<CountryCombobox
 								label="Страна"
 								placeholder="Россия"
@@ -554,35 +564,13 @@ const Register: React.FC<Props> = ({ onLogin }) => {
 								Выберите всё, что вам подходит
 							</p>
 							<div className="flex flex-wrap gap-2.5">
-								{CLUB_OFFER_OPTIONS.map((offer) => {
-									const selected = formData.clubOffers.includes(offer);
-									return (
-										<button
-											key={offer}
-											type="button"
-											aria-pressed={selected}
-											onClick={() => toggleOption("clubOffers", offer)}
-											className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 ${
-												selected
-													? "border-transparent text-white shadow-sm"
-													: "border-[#7b8499] bg-white text-[#3c4a63] hover:border-north-700 hover:bg-north-50"
-											}`}
-											style={
-												selected && OFFER_COLORS[offer]
-													? {
-															backgroundColor: OFFER_COLORS[offer].bg,
-															color: OFFER_COLORS[offer].color,
-														}
-													: undefined
-											}
-										>
-											<span aria-hidden="true">{OFFER_EMOJI[offer] ?? "✨"}</span>
-											{offer}
-											{selected && <Check size={16} strokeWidth={2.5} aria-hidden="true" />}
-										</button>
-									);
-								})}
+								<TagPicker
+									category="offer"
+									selected={formData.clubOffers}
+									onChange={(next) => updateForm("clubOffers", next)}
+								/>
 							</div>
+
 							{touched.clubOffers && fieldErrors.clubOffers && (
 								<p role="alert" className="mt-2 text-xs text-red-700">
 									{fieldErrors.clubOffers}
@@ -598,27 +586,13 @@ const Register: React.FC<Props> = ({ onLogin }) => {
 								Выберите всё, что про вас
 							</p>
 							<div className="flex flex-wrap gap-2.5">
-								{ROLE_OPTIONS.map((role) => {
-									const selected = formData.roles.includes(role);
-									return (
-										<button
-											key={role}
-											type="button"
-											aria-pressed={selected}
-											onClick={() => toggleOption("roles", role)}
-											className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 ${
-												selected
-													? "border-north-800 bg-north-800 text-white shadow-sm"
-													: "border-north-200 bg-white text-north-700 hover:border-north-400 hover:bg-north-50"
-											}`}
-										>
-											<span aria-hidden="true">{ROLE_EMOJI[role] ?? "✨"}</span>
-											{role}
-											{selected && <Check size={16} strokeWidth={2.5} aria-hidden="true" />}
-										</button>
-									);
-								})}
+								<TagPicker
+									category="role"
+									selected={formData.roles}
+									onChange={(next) => updateForm("roles", next)}
+								/>
 							</div>
+
 							{touched.roles && fieldErrors.roles && (
 								<p role="alert" className="mt-2 text-xs text-red-700">
 									{fieldErrors.roles}
@@ -634,27 +608,13 @@ const Register: React.FC<Props> = ({ onLogin }) => {
 								Выберите всё, что вам нравится
 							</p>
 							<div className="flex flex-wrap gap-2.5">
-								{HOBBY_OPTIONS.map((hobby) => {
-									const selected = formData.hobbies.includes(hobby);
-									return (
-										<button
-											key={hobby}
-											type="button"
-											aria-pressed={selected}
-											onClick={() => toggleOption("hobbies", hobby)}
-											className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-north-500 focus-visible:ring-offset-2 ${
-												selected
-													? "border-north-800 bg-north-800 text-white shadow-sm"
-													: "border-north-200 bg-white text-north-700 hover:border-north-400 hover:bg-north-50"
-											}`}
-										>
-											<span aria-hidden="true">{HOBBY_EMOJI[hobby] ?? "✨"}</span>
-											{hobby}
-											{selected && <Check size={16} strokeWidth={2.5} aria-hidden="true" />}
-										</button>
-									);
-								})}
+								<TagPicker
+									category="hobby"
+									selected={formData.hobbies}
+									onChange={(next) => updateForm("hobbies", next)}
+								/>
 							</div>
+
 							{touched.hobbies && fieldErrors.hobbies && (
 								<p role="alert" className="mt-2 text-xs text-red-700">
 									{fieldErrors.hobbies}

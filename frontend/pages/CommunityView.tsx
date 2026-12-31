@@ -1,4 +1,4 @@
-import { Loader2, PenTool } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import type React from "react";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -243,18 +243,6 @@ const CommunityView: React.FC<Props> = ({ currentUser }) => {
 
 	const getUser = (uid: string) => users.find((u) => u.id === uid);
 
-	const handleWriteClick = () => {
-		if (!currentUser) {
-			navigate("/login", { state: { from: `/write?community=${community.id}` } });
-			return;
-		}
-		if (isMember) {
-			navigate(`/write?community=${community.id}`);
-			return;
-		}
-		toast.info("Подпишитесь на сообщество, чтобы написать пост.");
-	};
-
 	return (
 		<div className="nn-community">
 			<div className="community-column">
@@ -315,9 +303,6 @@ const CommunityView: React.FC<Props> = ({ currentUser }) => {
 				<section className="community-posts" aria-labelledby="community-posts-title">
 					<div className="community-posts__header">
 						<h2 id="community-posts-title">Публикации</h2>
-						<button type="button" className="community-write" onClick={handleWriteClick}>
-							<PenTool size={16} aria-hidden="true" /> Написать
-						</button>
 					</div>
 					<div className="community-posts__list">
 						{articles.map((article) => (

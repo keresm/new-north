@@ -37,8 +37,12 @@
 	background: #e3effd;
 }
 .reaction-chip[aria-pressed="true"] .reaction-chip__pill {
-	background: #e2eeff;
-	color: #1d7bf5;
+	background: #3b7dd8;
+	color: #fff;
+}
+.reaction-chip[aria-pressed="true"]:hover:not(:disabled) .reaction-chip__pill {
+	background: #2f6fc7;
+	color: #fff;
 }
 .reaction-chip__emoji {
 	font-size: 17px;

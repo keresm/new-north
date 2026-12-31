@@ -1,0 +1,70 @@
+.nn-profile-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.nn-profile-tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	min-height: 30px;
+	max-width: 100%;
+	padding: 4px 10px;
+	border: 0;
+	border-radius: 999px;
+	font-family: "Onest", system-ui, sans-serif;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.3;
+	letter-spacing: 0;
+	text-align: left;
+}
+.nn-profile-tag__label {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+.nn-profile-tag__emoji {
+	flex: none;
+	font-size: 13px;
+	line-height: 1;
+}
+.nn-profile-tag__logo {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #fff;
+	object-fit: cover;
+}
+.nn-profile-tag--link {
+	text-decoration: none;
+	transition:
+		background-color 150ms ease,
+		border-color 150ms ease,
+		color 150ms ease;
+}
+.nn-profile-tag--link:hover {
+	filter: brightness(0.94);
+}
+.nn-profile-tag--button {
+	background: #f1f3f7;
+	color: #3c4a63;
+	cursor: pointer;
+	transition:
+		background-color 150ms ease,
+		color 150ms ease;
+}
+.nn-profile-tag--button:hover {
+	background: #e7ebf2;
+	color: #0e1a2b;
+}
+.nn-profile-tag--button:focus-visible {
+	outline: 3px solid #2b50e6;
+	outline-offset: 2px;
+}
+.nn-profile-tag--button.nn-profile-tag--selected {
+	box-shadow: 0 1px 4px rgb(14 26 43 / 10%);
+}
+.nn-profile-tag:not(.nn-profile-tag--button) {
+	border-color: transparent;
+}
