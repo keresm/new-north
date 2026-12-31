@@ -15,8 +15,10 @@ import type {
 	User as UserType,
 } from "../types";
 import { getCommunityIcon } from "../utils/community";
+import { renderInlineFormatted } from "../utils/inlineFormat";
 import { getPostFormat } from "../utils/postFormat";
 import { getUserHandle } from "../utils/profile";
+import { isRichHtml, RichTextContent, sanitizeRichHtml } from "../utils/richText";
 import "./ArticleView.css";
 
 type Props = {
@@ -623,15 +625,44 @@ const ArticleView: React.FC<Props> = ({ currentUser }) => {
 							if (block.type === "h1")
 								return (
 									<h2 key={block.id} className="text-3xl font-bold text-north-900 mt-8 mb-4">
-										{block.content}
+										{renderInlineFormatted(block.content)}
 									</h2>
 								);
 							if (block.type === "h2")
 								return (
 									<h3 key={block.id} className="text-2xl font-bold text-north-900 mt-6 mb-3">
-										{block.content}
+										{renderInlineFormatted(block.content)}
 									</h3>
 								);
+							if (block.type === "quote")
+								return (
+									<blockquote
+										key={block.id}
+										className="my-6 border-l-4 border-north-300 pl-5 font-serif text-xl italic leading-relaxed text-north-700"
+									>
+										{renderInlineFormatted(block.content)}
+									</blockquote>
+								);
+							if (block.type === "bulleted-list" || block.type === "numbered-list") {
+								const ListTag = block.type === "bulleted-list" ? "ul" : "ol";
+								const items = block.content
+									.split("\n")
+									.map((item) => item.replace(/^\s*(?:[-•*]|\d+[.)])\s+/, "").trim())
+									.filter(Boolean);
+								return (
+									<ListTag
+										key={block.id}
+										className={`my-5 space-y-2 pl-6 ${
+											block.type === "bulleted-list" ? "list-disc" : "list-decimal"
+										}`}
+									>
+										{items.map((item, itemIndex) => (
+											// biome-ignore lint/suspicious/noArrayIndexKey: list items may repeat and have no stable id
+											<li key={itemIndex}>{renderInlineFormatted(item)}</li>
+										))}
+									</ListTag>
+								);
+							}
 							if (block.type === "image")
 								return (
 									<img
@@ -641,11 +672,17 @@ const ArticleView: React.FC<Props> = ({ currentUser }) => {
 										className="w-full h-auto rounded-lg my-6"
 									/>
 								);
-							return (
-								<p key={block.id} className="whitespace-pre-wrap">
-									{block.content}
-								</p>
-							);
+							if (isRichHtml(block.content)) {
+								return (
+									<div
+										key={block.id}
+										className="nn-rich-content"
+										// biome-ignore lint/security/noDangerouslySetInnerHtml: HTML is sanitized by sanitizeRichHtml
+										dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(block.content) }}
+									/>
+								);
+							}
+							return <RichTextContent key={block.id} text={block.content} />;
 						})}
 					</div>
 				) : (

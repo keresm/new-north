@@ -75,6 +75,8 @@ const httpApi = {
 	getFeed: (limit = 20, offset = 0) =>
 		request<ArticlePage>(`/feed?limit=${limit}&offset=${offset}`),
 
+	getDrafts: () => request<ArticlePage>("/drafts"),
+
 	getArticleById: (id: string) => request<Article>(`/articles/${id}`),
 
 	saveArticle: (article: Article) => {
@@ -258,6 +260,7 @@ const READ_METHODS = new Set([
 	"isFollowing",
 	"getLeaderboard",
 	"getFeed",
+	"getDrafts",
 	"getArticleById",
 	"getCommunities",
 	"getCommunityById",

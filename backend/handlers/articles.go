@@ -72,16 +72,20 @@ func (h *ArticleHandler) CreateArticle(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request"})
 		return
 	}
-	input.Status = "published"
-	if input.CommunityID != nil && *input.CommunityID != "" {
-		community := h.Store.GetCommunityByID(*input.CommunityID)
-		if community == nil {
-			writeJSON(w, http.StatusNotFound, map[string]string{"error": "community not found"})
-			return
-		}
-		isModerator := community.CreatorID == userID || containsString(community.AdminIDs, userID)
-		if !isModerator {
-			input.Status = "pending"
+	if input.Status == "draft" {
+		input.Status = "draft"
+	} else {
+		input.Status = "published"
+		if input.CommunityID != nil && *input.CommunityID != "" {
+			community := h.Store.GetCommunityByID(*input.CommunityID)
+			if community == nil {
+				writeJSON(w, http.StatusNotFound, map[string]string{"error": "community not found"})
+				return
+			}
+			isModerator := community.CreatorID == userID || containsString(community.AdminIDs, userID)
+			if !isModerator {
+				input.Status = "pending"
+			}
 		}
 	}
 	article := h.Store.CreateArticle(input, userID)
@@ -108,6 +112,25 @@ func (h *ArticleHandler) UpdateArticle(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request"})
 		return
+	}
+	if input.Status != nil {
+		resolved := *input.Status
+		switch resolved {
+		case "draft":
+			// Drafts stay private to the author until published.
+		case "published":
+			if article.CommunityID != nil && *article.CommunityID != "" {
+				community := h.Store.GetCommunityByID(*article.CommunityID)
+				if community != nil && community.CreatorID != userID && !containsString(community.AdminIDs, userID) {
+					resolved = "pending"
+				}
+			}
+		default:
+			input.Status = nil
+		}
+		if input.Status != nil {
+			input.Status = &resolved
+		}
 	}
 	updated := h.Store.UpdateArticle(id, input)
 	if updated == nil {
@@ -230,6 +253,20 @@ func (h *ArticleHandler) ToggleReaction(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	h.writeArticle(w, r, http.StatusOK, updated)
+}
+
+func (h *ArticleHandler) ListDrafts(w http.ResponseWriter, r *http.Request) {
+	userID, ok := getUserID(r)
+	if !ok {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		return
+	}
+	articles := h.Store.GetDraftArticlesByAuthor(userID)
+	if err := h.Store.LoadArticleBookmarks(articles, userID); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "unable to load bookmarks"})
+		return
+	}
+	writeJSON(w, http.StatusOK, models.ArticlePage{Items: articles, HasMore: false})
 }
 
 func (h *ArticleHandler) PendingByCommunity(w http.ResponseWriter, r *http.Request) {

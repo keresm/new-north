@@ -1,6 +1,6 @@
 import type { Article, Community, LeaderboardEntry, RegisterInput, User } from "../types";
 
-const STORAGE_PREFIX = "new-north:mock:v15:";
+const STORAGE_PREFIX = "new-north:mock:v17:";
 const SESSION_KEY = `${STORAGE_PREFIX}session`;
 
 const USER_FIELDS: readonly (keyof User)[] = [
@@ -21,6 +21,7 @@ const USER_FIELDS: readonly (keyof User)[] = [
 	"roles",
 	"hobbies",
 	"links",
+	"showTelegram",
 	"joinedAt",
 ];
 const ARTICLE_FIELDS: readonly (keyof Article)[] = [
@@ -28,6 +29,7 @@ const ARTICLE_FIELDS: readonly (keyof Article)[] = [
 	"authorId",
 	"communityId",
 	"audience",
+	"status",
 	"tag",
 	"title",
 	"preview",
@@ -926,6 +928,9 @@ function findArticle(id: string): Article {
 }
 
 function canViewArticle(article: Article, userId: string | null): boolean {
+	if (article.status === "draft") {
+		return !!userId && article.authorId === userId;
+	}
 	if (article.status === "pending" || article.status === "rejected") {
 		if (userId && article.authorId === userId) return true;
 		if (!userId || !article.communityId) return false;
@@ -994,6 +999,7 @@ export const mockApi = {
 			roles: input.roles ?? [],
 			hobbies: input.hobbies ?? [],
 			links: input.links ?? [],
+			showTelegram: input.showTelegram ?? true,
 			joinedAt: new Date().toISOString(),
 		};
 		write("users", [...allUsers, user]);
@@ -1083,7 +1089,9 @@ export const mockApi = {
 			users()
 				.map((user) => ({
 					user,
-					articleCount: allArticles.filter((article) => article.authorId === user.id).length,
+					articleCount: allArticles.filter(
+						(article) => article.authorId === user.id && article.status !== "draft",
+					).length,
 				}))
 				.sort(
 					(a, b) =>
@@ -1105,6 +1113,20 @@ export const mockApi = {
 			limit,
 			offset,
 		),
+	getDrafts: async () => {
+		const currentUser = requireSession();
+		return clone({
+			items: articles()
+				.filter((article) => article.authorId === currentUser.id && article.status === "draft")
+				.sort(
+					(a, b) =>
+						Date.parse(b.updatedAt ?? b.createdAt) - Date.parse(a.updatedAt ?? a.createdAt) ||
+						b.id.localeCompare(a.id),
+				)
+				.map(withBookmarks),
+			hasMore: false,
+		});
+	},
 	getArticleById: async (id: string) => {
 		const article = findArticle(id);
 		if (!canViewArticle(article, getSessionUser()?.id ?? null)) {
@@ -1155,14 +1177,23 @@ export const mockApi = {
 		const index = allArticles.findIndex((item) => item.id === article.id);
 		const existing = index >= 0 ? allArticles[index] : undefined;
 		const saved = publicFields(article, ARTICLE_FIELDS) as Article;
-		let status: Article["status"] = "published";
-		if (saved.communityId) {
+		const requestedStatus = article.status;
+		let status: Article["status"];
+		if (requestedStatus === "draft") {
+			status = "draft";
+		} else if (saved.communityId) {
 			const community = communities().find((item) => item.id === saved.communityId);
 			const isModerator =
 				!!community &&
 				(community.creatorId === currentUser.id || community.adminIds.includes(currentUser.id));
-			status = isModerator ? (existing?.status ?? "published") : "pending";
-			if (status === "rejected") status = "pending";
+			if (existing?.status === "draft" || requestedStatus === "published") {
+				status = isModerator ? "published" : "pending";
+			} else {
+				status = isModerator ? (existing?.status ?? "published") : "pending";
+				if (status === "rejected") status = "pending";
+			}
+		} else {
+			status = "published";
 		}
 		saved.status = status;
 		if (index >= 0) allArticles[index] = clone(saved);

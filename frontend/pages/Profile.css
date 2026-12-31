@@ -369,9 +369,15 @@
 	gap: 16px;
 }
 .profile-posts__empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
 	margin: 0;
+	padding: 28px 16px;
 	color: #6b7388;
 	font-size: 15px;
+	text-align: center;
 }
 .profile-status {
 	display: flex;

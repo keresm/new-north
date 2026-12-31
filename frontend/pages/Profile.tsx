@@ -249,7 +249,7 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 	const handle = getUserHandle(user);
 	const role = [user.occupation?.trim(), user.company?.trim()].filter(Boolean).join(" at ");
 	const location = [user.city?.trim(), user.country?.trim()].filter(Boolean).join(", ");
-	const telegram = user.telegramHandle.replace(/^@/, "");
+	const telegram = user.showTelegram === false ? "" : user.telegramHandle.replace(/^@/, "");
 	const githubValue = user.githubUrl?.trim() ?? "";
 	const githubHref = githubValue
 		? /^https?:\/\//i.test(githubValue)
@@ -534,13 +534,17 @@ const Profile: React.FC<Props> = ({ currentUser, onUserUpdated }) => {
 							/>
 						))}
 						{!articlesLoading && userArticles.length === 0 && (
-							<p className="profile-posts__empty">Пока нет публикаций.</p>
+							<p className="profile-posts__empty">
+								<span aria-hidden="true">📭</span> Пока нет постов
+							</p>
 						)}
-						<InfiniteScrollSentinel
-							hasMore={articlesHasMore}
-							loading={articlesLoading}
-							onLoadMore={loadMoreArticles}
-						/>
+						{userArticles.length > 0 && (
+							<InfiniteScrollSentinel
+								hasMore={articlesHasMore}
+								loading={articlesLoading}
+								onLoadMore={loadMoreArticles}
+							/>
+						)}
 					</div>
 				</section>
 			</div>

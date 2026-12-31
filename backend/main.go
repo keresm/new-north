@@ -102,6 +102,7 @@ func main() {
 	// Article routes
 	r.With(optionalAuth).Get("/api/feed", articleH.ListFeed)
 	r.With(authMiddleware).Post("/api/articles", articleH.CreateArticle)
+	r.With(authMiddleware).Get("/api/drafts", articleH.ListDrafts)
 	r.With(optionalAuth).Get("/api/articles/{id}", articleH.GetArticle)
 	r.With(authMiddleware).Put("/api/articles/{id}", articleH.UpdateArticle)
 	r.With(authMiddleware).Delete("/api/articles/{id}", articleH.DeleteArticle)

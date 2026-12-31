@@ -16,6 +16,7 @@ export interface User {
 	roles?: string[];
 	hobbies?: string[];
 	links?: string[];
+	showTelegram?: boolean;
 	joinedAt: string;
 }
 
@@ -36,7 +37,14 @@ export interface ArticleReaction {
 	userId: string;
 }
 
-export type BlockType = "paragraph" | "h1" | "h2" | "image";
+export type BlockType =
+	| "paragraph"
+	| "h1"
+	| "h2"
+	| "quote"
+	| "bulleted-list"
+	| "numbered-list"
+	| "image";
 
 export interface ArticleBlock {
 	id: string;
@@ -57,8 +65,8 @@ export interface Article {
 	communityId?: string;
 	/** По умолчанию public */
 	audience?: ArticleAudience;
-	/** Модерация постов в сообществах: pending → published/rejected */
-	status?: "published" | "pending" | "rejected";
+	/** Черновик виден только автору; модерация постов: pending → published/rejected */
+	status?: "draft" | "published" | "pending" | "rejected";
 	/** Тег короткого поста: вопрос или «ищу» */
 	tag?: ShortPostTag;
 	title: string;
@@ -130,6 +138,7 @@ export interface RegisterInput {
 	roles?: string[];
 	hobbies?: string[];
 	links?: string[];
+	showTelegram?: boolean;
 }
 
 export interface LeaderboardEntry {

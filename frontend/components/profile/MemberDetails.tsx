@@ -1,15 +1,6 @@
 import type { Community, User } from "../../types";
 import { getCommunityIcon } from "../../utils/community";
-import { HOBBY_EMOJI, OFFER_COLORS, OFFER_EMOJI, ROLE_EMOJI } from "../../utils/profile";
-import CommunityPostBadge from "../ui/CommunityPostBadge";
-
-const TONES = ["peach", "blue", "rose", "lime", "mint", "lilac", "yellow", "sand"];
-
-function toneFor(value: string): string {
-	let hash = 0;
-	for (const char of value) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-	return TONES[hash % TONES.length];
-}
+import { TagChip } from "./ProfileTags";
 
 function Bio({ text }: { text: string }) {
 	return (
@@ -30,36 +21,6 @@ function Bio({ text }: { text: string }) {
 				),
 			)}
 		</p>
-	);
-}
-
-function ChipList({
-	items,
-	emojiMap,
-	colorMap,
-}: {
-	items: string[];
-	emojiMap: Record<string, string>;
-	colorMap?: Record<string, { bg: string; color: string }>;
-}) {
-	return (
-		<ul className="profile-chips">
-			{items.map((item) => {
-				const color = colorMap?.[item];
-				return (
-					<li
-						key={item}
-						className={`profile-chip profile-chip--${toneFor(item)}`}
-						style={color ? { backgroundColor: color.bg, color: color.color } : undefined}
-					>
-						<span className="profile-chip__emoji" aria-hidden="true">
-							{emojiMap[item] ?? "✨"}
-						</span>
-						{item}
-					</li>
-				);
-			})}
-		</ul>
 	);
 }
 
@@ -102,7 +63,11 @@ export default function MemberDetails({
 						<div className="profile-about__row">
 							<dt>Я</dt>
 							<dd>
-								<ChipList items={roles} emojiMap={ROLE_EMOJI} />
+								<div className="nn-profile-tags">
+									{roles.map((role) => (
+										<TagChip key={role} category="role" value={role} />
+									))}
+								</div>
 							</dd>
 						</div>
 					)}
@@ -110,7 +75,11 @@ export default function MemberDetails({
 						<div className="profile-about__row">
 							<dt>Хобби</dt>
 							<dd>
-								<ChipList items={hobbies} emojiMap={HOBBY_EMOJI} />
+								<div className="nn-profile-tags">
+									{hobbies.map((hobby) => (
+										<TagChip key={hobby} category="hobby" value={hobby} />
+									))}
+								</div>
 							</dd>
 						</div>
 					)}
@@ -119,7 +88,11 @@ export default function MemberDetails({
 							<dt>Для сообщества я</dt>
 							<dd>
 								{offers.length > 0 && (
-									<ChipList items={offers} emojiMap={OFFER_EMOJI} colorMap={OFFER_COLORS} />
+									<div className="nn-profile-tags">
+										{offers.map((offer) => (
+											<TagChip key={offer} category="offer" value={offer} />
+										))}
+									</div>
 								)}
 								{aboutClub && <p className="profile-note">{aboutClub}</p>}
 							</dd>
@@ -129,17 +102,17 @@ export default function MemberDetails({
 						<div className="profile-about__row">
 							<dt>Сообщества</dt>
 							<dd>
-								<ul className="profile-communities">
+								<div className="nn-profile-tags">
 									{communities.map((community) => (
-										<li key={community.id}>
-											<CommunityPostBadge
-												communityId={community.id}
-												name={community.name}
-												imageUrl={getCommunityIcon(community)}
-											/>
-										</li>
+										<TagChip
+											key={community.id}
+											category="community"
+											value={community.name}
+											href={`/community/${community.id}`}
+											imageUrl={getCommunityIcon(community)}
+										/>
 									))}
-								</ul>
+								</div>
 							</dd>
 						</div>
 					)}
